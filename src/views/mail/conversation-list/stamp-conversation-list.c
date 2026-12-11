@@ -541,11 +541,13 @@ rebuild_category_actions (StampConversationList *self)
 {
   GActionMap *map = G_ACTION_MAP (self->actions);
   gchar **old_names = g_object_get_data (G_OBJECT (self->actions), "cat-action-names");
-  GPtrArray *names = g_ptr_array_new_with_free_func (g_free);
+  GPtrArray *names;
   GList *categories;
 
   if (!self->account)
     return;
+
+  names = g_ptr_array_new_with_free_func (g_free);
 
   categories = stamp_account_get_categories (self->account);
   rebuild_category_filter_menu (self, categories);
@@ -558,8 +560,8 @@ rebuild_category_actions (StampConversationList *self)
   for (GList *iter = categories; iter && iter->data; iter = g_list_next (iter)) {
     StampCategory *cat = iter->data;
     g_autoptr (GString) name = g_string_new (stamp_category_get_name (cat));
-    gchar *action_name;
-    g_autoptr (GSimpleAction) action;
+    g_autofree gchar *action_name = NULL;
+    g_autoptr (GSimpleAction) action = NULL;
 
     g_string_replace (name, " ", "_", 0);
 
