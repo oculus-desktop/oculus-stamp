@@ -274,29 +274,21 @@ initialize_web_process_extensions (WebKitWebContext *web_context,
 
 static WebKitSettings *settings;
 
-static gpointer
-stamp_prefs_init (gpointer user_data)
+static void
+enable_spell_checking (void)
 {
+  static gboolean enabled = FALSE;
   WebKitWebContext *web_context;
   g_autoptr (GStrvBuilder) builder = NULL;
   g_auto (GStrv) languages = NULL;
   const gchar * const *language_names;
   guint language_count = 0;
 
-  settings = webkit_settings_new_with_settings ("allow-modal-dialogs", FALSE,
-                                                "enable-fullscreen", FALSE,
-                                                "enable-html5-database", FALSE,
-                                                "enable-html5-local-storage", FALSE,
-                                                "enable-javascript", TRUE,
-                                                "enable-javascript-markup", FALSE,
-                                                "enable-media-stream", FALSE,
-#ifndef NDEBUG
-                                                "enable-write-console-messages-to-stdout", TRUE,
-#endif
-                                                NULL);
+  if (enabled)
+    return;
 
+  enabled = TRUE;
   web_context = webkit_web_context_get_default ();
-  webkit_web_context_set_cache_model (web_context, WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER);
   webkit_web_context_set_spell_checking_enabled (web_context, TRUE);
 
   builder = g_strv_builder_new ();
@@ -320,6 +312,27 @@ stamp_prefs_init (gpointer user_data)
       (const char * const *)languages
       );
   }
+}
+
+static gpointer
+stamp_prefs_init (gpointer user_data)
+{
+  WebKitWebContext *web_context;
+
+  settings = webkit_settings_new_with_settings ("allow-modal-dialogs", FALSE,
+                                                "enable-fullscreen", FALSE,
+                                                "enable-html5-database", FALSE,
+                                                "enable-html5-local-storage", FALSE,
+                                                "enable-javascript", TRUE,
+                                                "enable-javascript-markup", FALSE,
+                                                "enable-media-stream", FALSE,
+#ifndef NDEBUG
+                                                "enable-write-console-messages-to-stdout", TRUE,
+#endif
+                                                NULL);
+
+  web_context = webkit_web_context_get_default ();
+  webkit_web_context_set_cache_model (web_context, WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER);
 
   g_signal_connect (web_context, "initialize-web-process-extensions", G_CALLBACK (initialize_web_process_extensions), NULL);
   webkit_web_context_register_uri_scheme (web_context, "cid", on_cid_request, NULL, NULL);
@@ -716,6 +729,7 @@ stamp_web_view_changed (StampWebView *self)
 void
 stamp_webview_set_editable (StampWebView *self)
 {
+  enable_spell_checking ();
   webkit_web_view_set_editable (WEBKIT_WEB_VIEW (self), TRUE);
 }
 
