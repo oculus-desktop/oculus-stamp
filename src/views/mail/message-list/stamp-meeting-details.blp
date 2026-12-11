@@ -29,24 +29,25 @@ template $StampMeetingDetails: Box {
 
   Box {
     visible: false;
-    spacing: 12;
+    spacing: 6;
 
     styles [
       "meeting-detail-row",
     ]
 
-    Label {
-      label: _("When");
-      xalign: 0;
-      wrap: true;
-      wrap-mode: word_char;
-      width-chars: 12;
+    Image {
+      icon-name: "x-office-calendar-symbolic";
+      tooltip-text: _("When");
       valign: start;
+      width-request: 24;
 
       styles [
         "dim-label",
-        "caption",
       ]
+
+      accessibility {
+        label: _("When");
+      }
     }
 
     Label when {
@@ -60,24 +61,25 @@ template $StampMeetingDetails: Box {
 
   Box {
     visible: false;
-    spacing: 12;
+    spacing: 6;
 
     styles [
       "meeting-detail-row",
     ]
 
-    Label {
-      label: _("Recurrence");
-      xalign: 0;
-      wrap: true;
-      wrap-mode: word_char;
-      width-chars: 12;
+    Image {
+      icon-name: "media-playlist-repeat-symbolic";
+      tooltip-text: _("Recurrence");
       valign: start;
+      width-request: 24;
 
       styles [
         "dim-label",
-        "caption",
       ]
+
+      accessibility {
+        label: _("Recurrence");
+      }
     }
 
     Label recurrence {
@@ -91,24 +93,25 @@ template $StampMeetingDetails: Box {
 
   Box {
     visible: false;
-    spacing: 12;
+    spacing: 6;
 
     styles [
       "meeting-detail-row",
     ]
 
-    Label {
-      label: _("Applies to");
-      xalign: 0;
-      wrap: true;
-      wrap-mode: word_char;
-      width-chars: 12;
+    Image {
+      icon-name: "view-list-symbolic";
+      tooltip-text: _("Applies to");
       valign: start;
+      width-request: 24;
 
       styles [
         "dim-label",
-        "caption",
       ]
+
+      accessibility {
+        label: _("Applies to");
+      }
     }
 
     Label applies {
@@ -122,24 +125,25 @@ template $StampMeetingDetails: Box {
 
   Box {
     visible: false;
-    spacing: 12;
+    spacing: 6;
 
     styles [
       "meeting-detail-row",
     ]
 
-    Label {
-      label: _("Location");
-      xalign: 0;
-      wrap: true;
-      wrap-mode: word_char;
-      width-chars: 12;
+    Image {
+      icon-name: "mark-location-symbolic";
+      tooltip-text: _("Location");
       valign: start;
+      width-request: 24;
 
       styles [
         "dim-label",
-        "caption",
       ]
+
+      accessibility {
+        label: _("Location");
+      }
     }
 
     Label location {
@@ -153,24 +157,25 @@ template $StampMeetingDetails: Box {
 
   Box {
     visible: false;
-    spacing: 12;
+    spacing: 6;
 
     styles [
       "meeting-detail-row",
     ]
 
-    Label {
-      label: _("Organizer");
-      xalign: 0;
-      wrap: true;
-      wrap-mode: word_char;
-      width-chars: 12;
+    Image {
+      icon-name: "avatar-default-symbolic";
+      tooltip-text: _("Organizer");
       valign: start;
+      width-request: 24;
 
       styles [
         "dim-label",
-        "caption",
       ]
+
+      accessibility {
+        label: _("Organizer");
+      }
     }
 
     Box organizer {
@@ -182,24 +187,25 @@ template $StampMeetingDetails: Box {
 
   Box {
     visible: false;
-    spacing: 12;
+    spacing: 6;
 
     styles [
       "meeting-detail-row",
     ]
 
-    Label {
-      label: _("Your response");
-      xalign: 0;
-      wrap: true;
-      wrap-mode: word_char;
-      width-chars: 12;
+    Image {
+      icon-name: "mail-reply-sender-symbolic";
+      tooltip-text: _("Your response");
       valign: start;
+      width-request: 24;
 
       styles [
         "dim-label",
-        "caption",
       ]
+
+      accessibility {
+        label: _("Your response");
+      }
     }
 
     Label response {

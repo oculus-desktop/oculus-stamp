@@ -82,23 +82,6 @@ set_detail (GtkLabel    *label,
   gtk_widget_set_visible (gtk_widget_get_parent (GTK_WIDGET (label)), value && *value);
 }
 
-void
-stamp_meeting_details_set_mobile_mode (GtkWidget *details,
-                                       gboolean   mobile)
-{
-  for (GtkWidget *row = gtk_widget_get_first_child (details); row; row = gtk_widget_get_next_sibling (row)) {
-    GtkWidget *title;
-
-    if (!gtk_widget_has_css_class (row, "meeting-detail-row"))
-      continue;
-
-    title = gtk_widget_get_first_child (row);
-    gtk_orientable_set_orientation (GTK_ORIENTABLE (row), mobile ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL);
-    gtk_box_set_spacing (GTK_BOX (row), mobile ? 2 : 12);
-    gtk_label_set_width_chars (GTK_LABEL (title), mobile ? 0 : 12);
-  }
-}
-
 static const gchar *
 participant_status (ICalParameterPartstat response)
 {

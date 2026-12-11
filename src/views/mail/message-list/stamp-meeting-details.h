@@ -47,8 +47,4 @@ gboolean
 stamp_meeting_details_is_cancelled (ICalComponent *calendar,
                                     const gchar   *method);
 
-void
-stamp_meeting_details_set_mobile_mode (GtkWidget *details,
-                                       gboolean   mobile);
-
 G_END_DECLS

@@ -183,16 +183,6 @@ meeting_lookup_free (MeetingLookup *lookup)
   g_free (lookup);
 }
 
-void
-stamp_message_list_item_set_mobile_mode (StampMessageListItem *self,
-                                         gboolean              mobile)
-{
-  GtkWidget *details = gtk_widget_get_first_child (self->meeting_details);
-
-  if (details)
-    stamp_meeting_details_set_mobile_mode (details, mobile);
-}
-
 static void
 update_meeting_details (StampMessageListItem  *self,
                         const gchar           *method,
@@ -200,7 +190,6 @@ update_meeting_details (StampMessageListItem  *self,
                         ICalParameterPartstat  response,
                         gboolean               response_pending)
 {
-  StampMessageList *list;
   gboolean can_respond;
   GtkWidget *details = stamp_meeting_details_new (self->account, self->calendar, method, email, response, response_pending, &can_respond);
 
@@ -209,9 +198,6 @@ update_meeting_details (StampMessageListItem  *self,
 
   if (details)
     gtk_box_append (GTK_BOX (self->meeting_details), details);
-
-  list = STAMP_MESSAGE_LIST (gtk_widget_get_ancestor (GTK_WIDGET (self), STAMP_TYPE_MESSAGE_LIST));
-  stamp_message_list_item_set_mobile_mode (self, list && stamp_message_list_get_mobile_mode (list));
 
   gtk_widget_set_visible (self->meeting_card, details != NULL);
   gtk_widget_set_visible (self->meeting_rsvp, details && can_respond);
