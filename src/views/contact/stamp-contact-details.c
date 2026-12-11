@@ -216,6 +216,7 @@ on_copy_contact (GtkButton *button,
   }
 
   if (selection->targets->len == 0) {
+    g_clear_pointer (&selection, copy_selection_free);
     show_copy_message (self, _("No Writable Address Book"), _("There is no other writable address book available."));
     return;
   }
