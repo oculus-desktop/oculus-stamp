@@ -1414,6 +1414,7 @@ stamp_conversation_list_load_collection (StampConversationList *self,
   }
 
   if (data->pending == 0) {
+    g_clear_pointer (&data, load_collection_data_free);
     return;
   }
 
