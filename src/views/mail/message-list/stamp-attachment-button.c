@@ -532,12 +532,12 @@ stamp_attachment_button_constructed (GObject *object)
     filename = g_file_info_get_display_name (info);
     size = g_file_info_get_size (info);
     content_icon = g_content_type_get_icon (g_file_info_get_content_type (info));
-  } else if (self->filename && self->content_type) {
+  } else if (self->content_type) {
     mime_type = g_strdup (self->content_type);
     glib_type = g_content_type_from_mime_type (mime_type);
     if (glib_type)
       content_icon = g_content_type_get_icon (glib_type);
-    filename = self->filename;
+    filename = self->filename && *self->filename ? self->filename : _("Attachment");
     size = self->size;
   } else {
     g_warning ("%s: Unhandled code, abort", G_STRFUNC);
