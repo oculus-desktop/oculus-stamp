@@ -6,8 +6,10 @@ data/org.tabos.stamp.metainfo.xml.in
 src/backend/stamp-account.c
 src/backend/stamp-bimi.c
 src/backend/stamp-category.c
+src/backend/stamp-crypto-keys.c
 src/backend/stamp-helper.c
 src/backend/stamp-mime-parser.c
+src/backend/stamp-out-of-office.c
 src/backend/stamp-photo-cache.c
 src/backend/stamp-session.c
 src/backend/stamp-signature.c
@@ -63,6 +65,7 @@ src/views/stamp-header-bar.c
 src/views/stamp-item.c
 src/views/stamp-rich-text-editor.blp
 src/views/stamp-rich-text-editor.c
+src/views/stamp-date-time-picker.blp
 src/views/stamp-tag.blp
 src/views/stamp-tag.c
 src/web-process-extension/extension.c
@@ -74,7 +77,10 @@ src/stamp-preferences.c
 src/stamp-preferences-account-editor.blp
 src/stamp-preferences-account.blp
 src/stamp-preferences-account.c
+src/stamp-preferences-out-of-office.blp
+src/stamp-preferences-out-of-office.c
 src/stamp-preferences-signatures.blp
+src/stamp-preferences-signatures-editor.blp
 src/stamp-preferences-signatures.c
 src/backend/stamp-settings.c
 src/stamp-time-helpers.c
