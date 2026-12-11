@@ -701,6 +701,45 @@ stamp_message_list_item_set_property (GObject      *object,
   }
 }
 
+static GFile *
+create_unique_attachment_file (GFile       *folder,
+                               const gchar *filename)
+{
+  g_autofree char *base = filename ? g_path_get_basename (filename) : NULL;
+  g_autofree char *stem = NULL;
+  const gchar *ext;
+  GFile *file;
+
+  if (!base || !*base || g_str_equal (base, ".") || g_str_equal (base, "..") || strchr (base, '/') || strchr (base, '\\'))
+    g_set_str (&base, _("attachment"));
+
+  g_assert (base);
+
+  file = g_file_get_child (folder, base);
+  if (!g_file_query_exists (file, NULL))
+    return file;
+
+  g_object_unref (file);
+
+  ext = strrchr (base, '.');
+  if (ext && ext != base)
+    stem = g_strndup (base, ext - base);
+  else {
+    stem = g_strdup (base);
+    ext = "";
+  }
+
+  for (guint i = 1;; i++) {
+    g_autofree char *name = g_strdup_printf ("%s (%u)%s", stem, i, ext);
+
+    file = g_file_get_child (folder, name);
+    if (!g_file_query_exists (file, NULL))
+      return file;
+
+    g_object_unref (file);
+  }
+}
+
 static void
 on_open_save_all_folder (AdwToast *toast,
                          gpointer  user_data)
@@ -736,7 +775,7 @@ on_save_all_folder_selected (GObject      *source,
   attachments = stamp_mime_parser_get_attachments (self->parser);
   for (GList *iter = attachments; iter; iter = g_list_next (iter)) {
     StampMimeAttachment *att = iter->data;
-    g_autoptr (GFile) file = g_file_get_child (folder, att->filename);
+    g_autoptr (GFile) file = create_unique_attachment_file (folder, att->filename);
     g_autoptr (GError) save_error = NULL;
 
     if (!first_file)
@@ -747,7 +786,7 @@ on_save_all_folder_selected (GObject      *source,
                                   g_bytes_get_size (att->data),
                                   NULL, FALSE, G_FILE_CREATE_NONE,
                                   NULL, NULL, &save_error))
-      g_warning ("%s: Could not save '%s': %s", G_STRFUNC, att->filename, save_error->message);
+      g_warning ("%s: Could not save '%s': %s", G_STRFUNC, att->filename ? att->filename : "", save_error->message);
   }
 
   g_list_free (attachments);
