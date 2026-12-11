@@ -29,29 +29,18 @@ template $StampComposer: Adw.ApplicationWindow {
       }
 
       [end]
-      Box linked {
+      Adw.SplitButton send_button {
+        accessibility {
+          label: _("Send Message");
+        }
+
+        icon-name: "sent-symbolic";
+        action-name: "composer.send";
+        menu-model: more_menu;
+
         styles [
-          "linked",
+          "suggested-action",
         ]
-
-        Button send_button {
-          accessibility {
-            label: _("Send Message");
-          }
-
-          icon-name: "sent-symbolic";
-          sensitive: false;
-          action-name: "composer.send";
-
-          styles [
-            "suggested-action",
-          ]
-        }
-
-        MenuButton more_button {
-          icon-name: "view-more-symbolic";
-          menu-model: more_menu;
-        }
       }
     }
 
