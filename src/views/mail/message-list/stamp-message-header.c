@@ -72,6 +72,8 @@ struct _StampMessageHeader {
   gboolean compact;
   guint total_to;
   guint total_cc;
+  GPtrArray *pending_to;
+  GPtrArray *pending_cc;
 
   GCancellable *cancellable;
   GSimpleActionGroup *actions;
@@ -284,8 +286,76 @@ stamp_message_header_dispose (GObject *object)
   g_clear_object (&self->cancellable);
 
   g_clear_pointer (&self->popover, gtk_widget_unparent);
+  g_clear_pointer (&self->pending_to, g_ptr_array_unref);
+  g_clear_pointer (&self->pending_cc, g_ptr_array_unref);
 
   G_OBJECT_CLASS (stamp_message_header_parent_class)->dispose (object);
+}
+
+static void
+append_tag (StampMessageHeader *self,
+            GtkWidget          *wrap,
+            const gchar        *label,
+            const gchar        *mail)
+{
+  GtkWidget *tag = stamp_tag_new (self->account);
+
+  stamp_tag_set_label (STAMP_TAG (tag), label);
+  stamp_tag_set_mail (STAMP_TAG (tag), mail);
+  stamp_tag_set_show_button (STAMP_TAG (tag), FALSE);
+  adw_wrap_box_append (ADW_WRAP_BOX (wrap), tag);
+}
+
+static void
+fill_recipients (StampMessageHeader  *self,
+                 CamelAddress        *address,
+                 GtkWidget           *wrap,
+                 GPtrArray          **pending,
+                 guint               *total,
+                 guint                max_visible)
+{
+  gint len = camel_address_length (address);
+
+  for (gint idx = 0; idx < len; idx++) {
+    const gchar *ia_name;
+    const gchar *ia_address;
+    const gchar *label;
+
+    camel_internet_address_get (CAMEL_INTERNET_ADDRESS (address), idx, &ia_name, &ia_address);
+    label = g_strcmp0 (ia_name, "") != 0 ? ia_name : ia_address;
+
+    (*total)++;
+    if (*total <= max_visible) {
+      append_tag (self, wrap, label, ia_address);
+    } else {
+      gchar **entry = g_new0 (gchar *, 3);
+
+      entry[0] = g_strdup (label);
+      entry[1] = g_strdup (ia_address);
+
+      if (!*pending)
+        *pending = g_ptr_array_new_with_free_func ((GDestroyNotify)g_strfreev);
+
+      g_ptr_array_add (*pending, entry);
+    }
+  }
+}
+
+static void
+flush_pending (StampMessageHeader  *self,
+               GtkWidget           *wrap,
+               GPtrArray          **pending)
+{
+  if (!*pending)
+    return;
+
+  for (guint i = 0; i < (*pending)->len; i++) {
+    gchar **entry = g_ptr_array_index (*pending, i);
+
+    append_tag (self, wrap, entry[0], entry[1]);
+  }
+
+  g_clear_pointer (pending, g_ptr_array_unref);
 }
 
 static void
@@ -297,6 +367,7 @@ on_more_button_clicked (GtkWidget *button,
   g_autofree char *tmp_hidden = NULL;
 
   hidden = self->total_to - MAX_VISIBLE_TO;
+  flush_pending (self, self->to_hidden_wrap, &self->pending_to);
   if (gtk_widget_get_visible (self->to_hidden_wrap)) {
     gtk_widget_set_visible (self->to_hidden_wrap, FALSE);
     tmp_hidden = g_strdup_printf ("+%u more", hidden);
@@ -317,6 +388,7 @@ on_cc_more_button_clicked (GtkWidget *button,
   g_autofree char *tmp_hidden = NULL;
 
   hidden = self->total_cc - MAX_VISIBLE_CC;
+  flush_pending (self, self->cc_hidden_wrap, &self->pending_cc);
   if (gtk_widget_get_visible (self->cc_hidden_wrap)) {
     gtk_widget_set_visible (self->cc_hidden_wrap, FALSE);
     tmp_hidden = g_strdup_printf ("+%u more", hidden);
@@ -610,7 +682,6 @@ stamp_message_header_set_mail (StampMessageHeader    *self,
   g_autoptr (CamelInternetAddress) address = camel_internet_address_new ();
   const CamelMessageInfo *message_info = camel_folder_thread_node_get_item (thread_node);
   g_autofree char *markup = NULL;
-  const gchar *to = NULL;
   const gchar *ia_name;
   const gchar *ia_address;
   g_autofree char *tmp = NULL;
@@ -654,34 +725,12 @@ stamp_message_header_set_mail (StampMessageHeader    *self,
   address = camel_internet_address_new ();
 
   if (camel_address_decode (CAMEL_ADDRESS (address), camel_message_info_get_to (message_info)) > 0) {
-    gint len = camel_address_length (CAMEL_ADDRESS (address));
-
-    for (gint idx = 0; idx < len; idx++) {
-      GtkWidget *tag = stamp_tag_new (self->account);
-
-      camel_internet_address_get (address, idx, &ia_name, &ia_address);
-      if (g_strcmp0 (ia_name, "") != 0) {
-        to = ia_name;
-      } else {
-        to = ia_address;
-      }
-
-      stamp_tag_set_label (STAMP_TAG (tag), to);
-      stamp_tag_set_mail (STAMP_TAG (tag), ia_address);
-      stamp_tag_set_show_button (STAMP_TAG (tag), FALSE);
-
-      self->total_to++;
-      if (self->total_to < MAX_VISIBLE_TO) {
-        adw_wrap_box_append (ADW_WRAP_BOX (self->to_wrap), tag);
-      } else {
-        adw_wrap_box_append (ADW_WRAP_BOX (self->to_hidden_wrap), tag);
-      }
-    }
+    fill_recipients (self, CAMEL_ADDRESS (address), self->to_wrap, &self->pending_to, &self->total_to, MAX_VISIBLE_TO);
   } else {
     gtk_widget_set_visible (self->to_box, FALSE);
   }
 
-  hidden = self->total_to - MAX_VISIBLE_TO;
+  hidden = self->total_to > MAX_VISIBLE_TO ? self->total_to - MAX_VISIBLE_TO : 0;
   if (hidden) {
     g_autofree char *tmp_hidden = NULL;
 
@@ -695,35 +744,12 @@ stamp_message_header_set_mail (StampMessageHeader    *self,
   tmp = g_markup_printf_escaped ("<span alpha=\"55%%\">To:</span>");
   gtk_label_set_markup (GTK_LABEL (self->to), tmp);
 
-  to = NULL;
   g_clear_object (&address);
   address = camel_internet_address_new ();
 
   if (camel_address_decode (CAMEL_ADDRESS (address), camel_message_info_get_cc (message_info)) > 0) {
-    gint len = camel_address_length (CAMEL_ADDRESS (address));
-
-    for (gint idx = 0; idx < len; idx++) {
-      GtkWidget *tag = stamp_tag_new (self->account);
-
-      camel_internet_address_get (address, idx, &ia_name, &ia_address);
-      if (g_strcmp0 (ia_name, "") != 0) {
-        to = ia_name;
-      } else {
-        to = ia_address;
-      }
-
-      stamp_tag_set_label (STAMP_TAG (tag), to);
-      stamp_tag_set_mail (STAMP_TAG (tag), ia_address);
-      stamp_tag_set_show_button (STAMP_TAG (tag), FALSE);
-
-      self->total_cc++;
-      if (self->total_cc < MAX_VISIBLE_CC) {
-        adw_wrap_box_append (ADW_WRAP_BOX (self->cc_wrap), tag);
-      } else {
-        adw_wrap_box_append (ADW_WRAP_BOX (self->cc_hidden_wrap), tag);
-      }
-      self->cc_filled = TRUE;
-    }
+    fill_recipients (self, CAMEL_ADDRESS (address), self->cc_wrap, &self->pending_cc, &self->total_cc, MAX_VISIBLE_CC);
+    self->cc_filled = TRUE;
 
     g_clear_pointer (&tmp, g_free);
     tmp = g_markup_printf_escaped ("<span alpha=\"55%%\">Cc:</span>");
@@ -734,7 +760,7 @@ stamp_message_header_set_mail (StampMessageHeader    *self,
     gtk_widget_set_visible (self->cc_box, FALSE);
   }
 
-  hidden = self->total_cc - MAX_VISIBLE_CC;
+  hidden = self->total_cc > MAX_VISIBLE_CC ? self->total_cc - MAX_VISIBLE_CC : 0;
   if (hidden) {
     g_autofree char *tmp_hidden = NULL;
 
