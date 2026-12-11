@@ -3,13 +3,13 @@
 # This file is distributed under the same license as the stamp package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#: src/views/contact/contact-list/stamp-contact-list.blp:75
+#: src/views/contact/contact-list/stamp-contact-list.blp:73
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: stamp\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:22+0200\n"
+"POT-Creation-Date: 2026-12-10 09:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,8 +20,8 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: data/org.tabos.stamp.desktop.in:2 data/org.tabos.stamp.metainfo.xml.in:5
-#: src/views/calendar/stamp-calendar-view.blp:14 src/main.c:42
-#: src/stamp-window.blp:9 src/stamp-window.blp:40 src/stamp-window.blp:62
+#: src/main.c:42 src/stamp-window.blp:9 src/stamp-window.blp:35
+#: src/stamp-window.blp:57
 msgid "Stamp"
 msgstr ""
 
@@ -49,177 +49,253 @@ msgstr ""
 msgid "Most recent window height"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:21 data/org.tabos.stamp.gschema.xml:22
-msgid "Whether the composer was maximized on last run"
+#: data/org.tabos.stamp.gschema.xml:21
+msgid "Width of the conversation list pane"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:26 data/org.tabos.stamp.gschema.xml:27
-msgid "Most recent composer width"
+#: data/org.tabos.stamp.gschema.xml:22
+msgid ""
+"Most recent width in pixels of the conversation list pane next to the "
+"message contents"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:31 data/org.tabos.stamp.gschema.xml:32
-msgid "Most recent composer height"
+#: data/org.tabos.stamp.gschema.xml:26
+msgid "Width of the conversation list pane in tablet layout"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:27
+msgid ""
+"Most recent width in pixels of the conversation list pane in the tablet "
+"layout"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:31
+msgid "Width of the contact list pane"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:32
+msgid ""
+"Most recent width in pixels of the contact list pane next to the contact "
+"details"
 msgstr ""
 
 #: data/org.tabos.stamp.gschema.xml:36
-msgid "Background notifications"
+msgid "Width of the contact list pane in tablet layout"
 msgstr ""
 
 #: data/org.tabos.stamp.gschema.xml:37
+msgid ""
+"Most recent width in pixels of the contact list pane in the tablet layout"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:41 data/org.tabos.stamp.gschema.xml:42
+msgid "Whether the composer was maximized on last run"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:46 data/org.tabos.stamp.gschema.xml:47
+msgid "Most recent composer width"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:51 data/org.tabos.stamp.gschema.xml:52
+msgid "Most recent composer height"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:56
+msgid "Background notifications"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:57
 msgid ""
 "If enabled, application continues running in the background after closing "
 "the window."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:41
+#: data/org.tabos.stamp.gschema.xml:61
 msgid "Autostart application"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:42
+#: data/org.tabos.stamp.gschema.xml:62
 msgid "If enabled, application will be autostart during system startup."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:46
+#: data/org.tabos.stamp.gschema.xml:66
 msgid "Current View"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:47
+#: data/org.tabos.stamp.gschema.xml:67
 msgid ""
 "Stores current view which will be used during application start to restore "
 "view."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:51
+#: data/org.tabos.stamp.gschema.xml:71
 msgid "Order of accounts"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:52
+#: data/org.tabos.stamp.gschema.xml:72
 msgid "Saves account order for sidebars."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:59 data/org.tabos.stamp.gschema.xml:60
+#: data/org.tabos.stamp.gschema.xml:79 data/org.tabos.stamp.gschema.xml:80
 msgid "The account name and folder name of the last selected folder"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:64
+#: data/org.tabos.stamp.gschema.xml:84
 msgid "Whether the All Mailboxes group is expanded"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:65
+#: data/org.tabos.stamp.gschema.xml:85
 msgid ""
 "Whether the All Mailboxes combined inbox group is expanded in the sidebar."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:69
+#: data/org.tabos.stamp.gschema.xml:89
 msgid "Always show images"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:70
+#: data/org.tabos.stamp.gschema.xml:90
 msgid "If enabled, all images will be displayed automatically."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:74
+#: data/org.tabos.stamp.gschema.xml:94
 msgid "Load BIMI images"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:75
+#: data/org.tabos.stamp.gschema.xml:95
 msgid "If enabled, all avatar images are loaded from BIMI TXT records."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:79
+#: data/org.tabos.stamp.gschema.xml:99
+msgid "Mark mails read automatically"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:100
+msgid ""
+"If enabled, mails are marked read once they have been shown for the mark "
+"read timeout."
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:104
 msgid "Mark read timeout"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:80
+#: data/org.tabos.stamp.gschema.xml:105
 msgid "How long it should take until a selected mail is marked read."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:84
+#: data/org.tabos.stamp.gschema.xml:109
 msgid "Play incoming sound"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:85
+#: data/org.tabos.stamp.gschema.xml:110
 msgid "Play an sound for new incoming mails."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:89
+#: data/org.tabos.stamp.gschema.xml:114
 msgid "Show important mails first"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:90
+#: data/org.tabos.stamp.gschema.xml:115
 msgid "Whether to move important mails on top."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:94
-msgid "Refresh interval in seconds"
+#: data/org.tabos.stamp.gschema.xml:125
+msgid "Swipe right action"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:95
+#: data/org.tabos.stamp.gschema.xml:126
 msgid ""
-"Defines in which refresh interval mail folders should be checked for changes."
+"Action performed when swiping a conversation to the right: 'none', 'toggle-"
+"read', 'trash' or 'archive'."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:102 data/org.tabos.stamp.gschema.xml:103
+#: data/org.tabos.stamp.gschema.xml:136
+msgid "Swipe left action"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:137
+msgid ""
+"Action performed when swiping a conversation to the left: 'none', 'toggle-"
+"read', 'trash' or 'archive'."
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:141
+msgid "Vertical mail view"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:142
+msgid "Whether to arrange the mail list above the message in desktop mode."
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:149 data/org.tabos.stamp.gschema.xml:150
 msgid "The account name and book name of the last selected book"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:110 data/org.tabos.stamp.gschema.xml:111
+#: data/org.tabos.stamp.gschema.xml:157 data/org.tabos.stamp.gschema.xml:158
 msgid "Whether the account itself is expanded"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:115 data/org.tabos.stamp.gschema.xml:116
+#: data/org.tabos.stamp.gschema.xml:162 data/org.tabos.stamp.gschema.xml:163
 msgid "The list of all the expanded folders"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:120
+#: data/org.tabos.stamp.gschema.xml:167
 msgid "Notification mode for this account"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:121
+#: data/org.tabos.stamp.gschema.xml:168
 msgid ""
 "Controls which folders trigger notifications: 'inbox', 'all', or 'custom'"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:125
+#: data/org.tabos.stamp.gschema.xml:172
 msgid "Custom notification folders for this account"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:126
+#: data/org.tabos.stamp.gschema.xml:173
 msgid ""
 "List of folder full names that trigger notifications when notification-mode "
 "is 'custom'"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:130
+#: data/org.tabos.stamp.gschema.xml:177
 msgid "Default signature UID"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:131
+#: data/org.tabos.stamp.gschema.xml:178
 msgid "The UID of the default signature to auto-insert in new mails."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:135
+#: data/org.tabos.stamp.gschema.xml:182
 msgid "OpenPGP key ID"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:136
+#: data/org.tabos.stamp.gschema.xml:183
 msgid "The ID of the OpenPGP key used for signing and encryption."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:140
+#: data/org.tabos.stamp.gschema.xml:187
 msgid "S/MIME signing certificate nickname"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:141
+#: data/org.tabos.stamp.gschema.xml:188
 msgid "The nickname of the S/MIME certificate used for signing."
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:145
+#: data/org.tabos.stamp.gschema.xml:192
 msgid "S/MIME encryption certificate nickname"
 msgstr ""
 
-#: data/org.tabos.stamp.gschema.xml:146
+#: data/org.tabos.stamp.gschema.xml:193
 msgid "The nickname of the S/MIME certificate used for encryption."
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:197
+msgid "Account badge color"
+msgstr ""
+
+#: data/org.tabos.stamp.gschema.xml:198
+msgid "Color class for account badge ('auto' or 'color1'..'color14')"
 msgstr ""
 
 #: data/org.tabos.stamp.metainfo.xml.in:6
@@ -255,8 +331,8 @@ msgstr ""
 
 #: data/org.tabos.stamp.metainfo.xml.in:47
 #: src/views/mail/conversation-list/stamp-conversation-list.blp:26
-#: src/views/mail/stamp-mail-view.blp:144 src/stamp-preferences.blp:29
-#: src/stamp-window.blp:91
+#: src/views/mail/stamp-mail-view.blp:107 src/stamp-preferences.blp:29
+#: src/stamp-window.blp:86
 msgid "Mail"
 msgstr ""
 
@@ -488,32 +564,83 @@ msgstr ""
 msgid "Initial commit (Jan-Michael Brummer)"
 msgstr ""
 
-#: src/views/calendar/stamp-calendar-view.blp:55
-msgid "Week"
+#: src/backend/stamp-crypto-keys.c:68 src/backend/stamp-crypto-keys.c:118
+#: src/stamp-preferences.blp:117 src/stamp-preferences.blp:130
+#: src/stamp-preferences-account.c:202
+msgid "None"
 msgstr ""
 
-#: src/views/calendar/stamp-calendar-view.blp:73
-msgid "A_ccounts"
+#: src/backend/stamp-out-of-office.c:88
+msgid "Exchange server URL is missing"
 msgstr ""
 
-#: src/views/calendar/stamp-calendar-view.blp:80
-#: src/views/stamp-header-bar.blp:35
-msgid "_Preferences"
+#: src/backend/stamp-out-of-office.c:201
+msgid "The server returned an unsupported date or time zone"
 msgstr ""
 
-#: src/views/calendar/stamp-calendar-view.blp:85
-#: src/views/stamp-header-bar.blp:40
-msgid "_Keyboard Shortcuts"
+#: src/backend/stamp-out-of-office.c:205
+msgid "The server returned no automatic reply settings"
 msgstr ""
 
-#: src/views/calendar/stamp-calendar-view.blp:90
-#: src/views/stamp-header-bar.blp:45
-msgid "_About Stamp"
+#: src/backend/stamp-out-of-office.c:230
+msgid "This account does not support automatic replies"
 msgstr ""
 
-#: src/views/calendar/stamp-calendar-view.blp:97
-#: src/views/stamp-header-bar.blp:52 src/stamp-application.c:386
-msgid "_Quit"
+#: src/backend/stamp-out-of-office.c:237
+msgid "Invalid automatic reply settings"
+msgstr ""
+
+#: src/backend/stamp-out-of-office.c:260
+msgid "Could not access automatic replies"
+msgstr ""
+
+#: src/backend/stamp-session.c:265
+#, c-format
+msgid "No data source found for UID '%s'"
+msgstr ""
+
+#: src/backend/stamp-session.c:374
+#, c-format
+msgid "Corresponding source for service with UID “%s” not found"
+msgstr ""
+
+#: src/views/calendar/stamp-calendar-list.c:24
+msgid "On This Computer"
+msgstr ""
+
+#: src/views/calendar/stamp-calendar-view.blp:70
+#: src/views/calendar/stamp-calendar-view.blp:105
+msgid "New Meeting"
+msgstr ""
+
+#: src/views/calendar/stamp-calendar-view.blp:77
+#: src/views/calendar/stamp-calendar-view.blp:112
+#: src/views/contact/contact-list/stamp-contact-list.blp:24
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:32
+msgid "Sidebar Toggle"
+msgstr ""
+
+#: src/views/calendar/stamp-calendar-view.blp:99 src/stamp-window.c:318
+msgid "Calendar"
+msgstr ""
+
+#: src/views/calendar/stamp-calendar-view.c:294
+msgid "No Writable Calendar"
+msgstr ""
+
+#: src/views/calendar/stamp-calendar-view.c:295
+msgid "Add a writable calendar to create a meeting."
+msgstr ""
+
+#: src/views/calendar/stamp-calendar-view.c:297
+#: src/views/calendar/stamp-calendar-view.c:322
+#: src/views/mail/composer/stamp-composer.c:191
+#: src/views/mail/composer/stamp-composer.c:971
+msgid "_Close"
+msgstr ""
+
+#: src/views/calendar/stamp-calendar-view.c:320
+msgid "Could Not Create Meeting"
 msgstr ""
 
 #: src/views/contact/book-list/stamp-book-row.blp:13
@@ -521,7 +648,7 @@ msgid "Book Type Icon"
 msgstr ""
 
 #: src/views/contact/book-list/stamp-book-row.blp:29
-#: src/views/mail/folder-list/stamp-folder-row.blp:50
+#: src/views/mail/folder-list/stamp-folder-row.blp:45
 msgid "Error"
 msgstr ""
 
@@ -530,89 +657,164 @@ msgstr ""
 msgid "Contact"
 msgstr ""
 
-#: src/views/contact/contact-list/stamp-contact-list.blp:24
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:32
-msgid "Sidebar Toggle"
-msgstr ""
-
 #: src/views/contact/contact-list/stamp-contact-list.blp:35
 #: src/views/contact/contact-list/stamp-contact-list.blp:42
 msgid "Search"
 msgstr ""
 
 #: src/views/contact/contact-list/stamp-contact-list.blp:50
+#: src/views/contact/contact-list/stamp-contact-list.c:589
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2965
 msgid "Sort Order"
 msgstr ""
 
-#: src/views/contact/contact-list/stamp-contact-list.blp:72
+#: src/views/contact/contact-list/stamp-contact-list.blp:70
 msgid "Progress animation"
 msgstr ""
 
-#: src/views/contact/contact-list/stamp-contact-list.blp:130
+#: src/views/contact/contact-list/stamp-contact-list.blp:128
 msgid "No Contact Found"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.blp:20
+#: src/views/contact/contact-list/stamp-contact-list.blp:137
+msgid "Search Contacts"
+msgstr ""
+
+#: src/views/contact/contact-list/stamp-contact-list.blp:138
+msgid "Enter at least three characters to search this address book."
+msgstr ""
+
+#: src/views/contact/contact-list/stamp-contact-list.c:590
+msgid "Given Name"
+msgstr ""
+
+#: src/views/contact/contact-list/stamp-contact-list.c:591
+msgid "Family Name"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.blp:23
 msgid "No Contact Selected"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:100
+#: src/views/contact/stamp-contact-details.blp:40
+msgid "Copy to Address Book…"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:91
+#: src/views/mail/composer/stamp-composer.c:2527
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:131
+#: src/views/mail/message-list/stamp-message-list-item.c:879
+#: src/views/mail/message-list/stamp-message-list-item.c:1001
+msgid "Close"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:110
+#, c-format
+msgid "Contact copied to %s"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:116
+#: src/views/contact/stamp-contact-details.c:145
+msgid "Could Not Copy Contact"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:145
+msgid "The selected address book is no longer writable."
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:219
+msgid "No Writable Address Book"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:219
+msgid "There is no other writable address book available."
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:223
+msgid "Copy to Address Book"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:223
+msgid "Choose where to copy this contact."
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:228
+msgid "Address Book"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:233
+#: src/views/mail/message-list/stamp-attachment-button.c:270
+#: src/views/mail/message-list/stamp-attachment-button.c:283
+#: src/views/mail/message-list/stamp-attachment-button.c:429
+#: src/views/mail/message-list/stamp-message-list-item.c:1087
+#: src/views/mail/message-list/stamp-message-list-item.c:1531
+#: src/stamp-application.c:277
+msgid "Cancel"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:233
+msgid "Copy"
+msgstr ""
+
+#: src/views/contact/stamp-contact-details.c:304
 msgid "Send mail"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:141
+#: src/views/contact/stamp-contact-details.c:345
 msgid "Start call"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:150
+#: src/views/contact/stamp-contact-details.c:354
 msgid "Mobile"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:151
+#: src/views/contact/stamp-contact-details.c:355
 msgid "Business"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:152
-#: src/views/contact/stamp-contact-details.c:339
+#: src/views/contact/stamp-contact-details.c:356
+#: src/views/contact/stamp-contact-details.c:544
 msgid "Home"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:153
+#: src/views/contact/stamp-contact-details.c:357
 msgid "Primary"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:154
+#: src/views/contact/stamp-contact-details.c:358
 msgid "Other"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:177
+#: src/views/contact/stamp-contact-details.c:381
 msgid "Company"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:178
+#: src/views/contact/stamp-contact-details.c:382
 msgid "Unit"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:179
+#: src/views/contact/stamp-contact-details.c:383
 msgid "Office"
 msgstr ""
 
-#: src/views/contact/stamp-contact-details.c:369
+#: src/views/contact/stamp-contact-details.c:574
 msgid "Work"
 msgstr ""
 
-#: src/views/contact/stamp-contact-view.blp:139 src/stamp-window.blp:101
+#: src/views/contact/stamp-contact-view.blp:141 src/stamp-window.blp:96
 msgid "Contacts"
 msgstr ""
 
-#: src/views/contact/stamp-contact-view.blp:167
+#: src/views/contact/stamp-contact-view.blp:169
 msgid "Inhalt"
 msgstr ""
 
 #: src/views/mail/composer/stamp-composer.blp:18
-#: src/views/mail/composer/stamp-composer.c:1828
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:170
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:176
+#: src/views/mail/composer/stamp-composer.c:2041
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:173
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:179
+#: src/views/mail/message-list/stamp-message-header.blp:256
+#: src/views/stamp-tag.blp:42
 msgid "New Message"
 msgstr ""
 
@@ -630,297 +832,304 @@ msgid "From"
 msgstr ""
 
 #: src/views/mail/composer/stamp-composer.blp:108
+#: src/views/mail/composer/stamp-composer.blp:123
 msgid "To"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:133
-#: src/views/mail/composer/stamp-composer.blp:145
+#: src/views/mail/composer/stamp-composer.blp:134
+#: src/views/mail/composer/stamp-composer.blp:146
 msgid "Show CC/BCC"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:160
+#: src/views/mail/composer/stamp-composer.blp:161
 msgid "Cc"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:195
+#: src/views/mail/composer/stamp-composer.blp:177
+msgid "Carbon copy"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.blp:197
 msgid "Bcc"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:228
-#: src/views/mail/composer/stamp-composer.blp:247
+#: src/views/mail/composer/stamp-composer.blp:213
+msgid "Blind carbon copy"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.blp:231
+#: src/views/mail/composer/stamp-composer.blp:250
 msgid "Subject"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:313
-#: src/views/mail/composer/stamp-composer.blp:323
-msgid "Bold"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.blp:328
-#: src/views/mail/composer/stamp-composer.blp:338
-msgid "Italic"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.blp:343
-#: src/views/mail/composer/stamp-composer.blp:353
-msgid "Underline"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.blp:358
-#: src/views/mail/composer/stamp-composer.blp:368
-msgid "Strike Through"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.blp:379
-#: src/views/mail/composer/stamp-composer.blp:389
-msgid "Bullet List"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.blp:394
-#: src/views/mail/composer/stamp-composer.blp:404
-msgid "Numbered List"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.blp:410
-#: src/views/mail/composer/stamp-composer.blp:418
-#: src/views/mail/composer/stamp-composer.c:2061
-msgid "Insert Link"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.blp:430
-#: src/views/mail/composer/stamp-composer.blp:438
-msgid "Remove Format"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.blp:443
-#: src/views/mail/composer/stamp-composer.blp:451
+#: src/views/mail/composer/stamp-composer.blp:299
+#: src/views/mail/composer/stamp-composer.blp:307
 msgid "Insert Signature"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:457
-#: src/views/mail/composer/stamp-composer.blp:465
+#: src/views/mail/composer/stamp-composer.blp:314
+#: src/views/mail/composer/stamp-composer.blp:322
 msgid "Add Attachment"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:470
+#: src/views/mail/composer/stamp-composer.blp:328
 msgid "Request Read Receipt"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:478
+#: src/views/mail/composer/stamp-composer.blp:336
 msgid "Request Disposition"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:500
-#: src/views/mail/composer/stamp-composer.blp:507
+#: src/views/mail/composer/stamp-composer.blp:359
+#: src/views/mail/composer/stamp-composer.blp:366
 msgid "Security Options"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:516
+#: src/views/mail/composer/stamp-composer.blp:375
 msgid "PGP"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:525
-#: src/views/mail/composer/stamp-composer.blp:529
+#: src/views/mail/composer/stamp-composer.blp:384
+#: src/views/mail/composer/stamp-composer.blp:388
 msgid "PGP Sign"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:534
-#: src/views/mail/composer/stamp-composer.blp:538
+#: src/views/mail/composer/stamp-composer.blp:393
+#: src/views/mail/composer/stamp-composer.blp:397
 msgid "PGP Encrypt"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:545
+#: src/views/mail/composer/stamp-composer.blp:404
 msgid "S/MIME"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:554
-#: src/views/mail/composer/stamp-composer.blp:558
+#: src/views/mail/composer/stamp-composer.blp:413
+#: src/views/mail/composer/stamp-composer.blp:417
 msgid "S/MIME Sign"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:563
-#: src/views/mail/composer/stamp-composer.blp:567
+#: src/views/mail/composer/stamp-composer.blp:422
+#: src/views/mail/composer/stamp-composer.blp:426
 msgid "S/MIME Encrypt"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:594
+#: src/views/mail/composer/stamp-composer.blp:454
 #: src/views/mail/message-list/stamp-message-list-item.blp:52
 msgid "Send"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.blp:599
+#: src/views/mail/composer/stamp-composer.blp:459
 msgid "Send Later…"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:401
-#, c-format
-msgid "Failed to send mail: %s"
+#: src/views/mail/composer/stamp-composer.blp:466
+msgid "Save as Template"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:414
+#: src/views/mail/composer/stamp-composer.c:189
+msgid "Cannot send mail"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:460
 msgid "Mail sent"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:645
+#: src/views/mail/composer/stamp-composer.c:529
+#, c-format
+msgid "PGP signing failed: %s"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:556
+#, c-format
+msgid "PGP encryption failed: %s"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:583
+#, c-format
+msgid "S/MIME signing skipped: no signing certificate configured"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:589
+#, c-format
+msgid "S/MIME signing failed: %s"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:608
+#, c-format
+msgid "S/MIME encryption skipped: no encryption certificate configured"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:623
+#, c-format
+msgid "S/MIME encryption failed: %s"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:707
 msgid "Missing Attachment"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:645
+#: src/views/mail/composer/stamp-composer.c:707
 msgid ""
 "Your message mentions an attachment, but none has been added. Do you want to "
 "send anyway?"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:647
-#: src/views/mail/composer/stamp-composer.c:1233
-#: src/views/mail/composer/stamp-composer.c:1565
-#: src/views/mail/composer/stamp-composer.c:2077 src/stamp-application.c:385
+#: src/views/mail/composer/stamp-composer.c:709
+#: src/views/mail/composer/stamp-composer.c:1366
+#: src/views/mail/composer/stamp-composer.c:1389
+#: src/views/mail/composer/stamp-composer.c:1776
+#: src/views/stamp-rich-text-editor.c:163 src/stamp-application.c:517
 msgid "_Cancel"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:648
+#: src/views/mail/composer/stamp-composer.c:710
+#: src/views/mail/composer/stamp-composer.c:1390
 msgid "Send Anyway"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:735
-msgid "Cannot send mail"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.c:737
-#: src/views/mail/composer/stamp-composer.c:905
-msgid "_Close"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.c:767
+#: src/views/mail/composer/stamp-composer.c:834
 msgid "Sending Mail…"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:903
+#: src/views/mail/composer/stamp-composer.c:969
 msgid "Cannot schedule mail"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:938
+#: src/views/mail/composer/stamp-composer.c:992
 msgid "Mail scheduled"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:1115
+#: src/views/mail/composer/stamp-composer.c:1253
 msgid "Schedule Send"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:1115
+#: src/views/mail/composer/stamp-composer.c:1253
 msgid "Choose when the message should be sent:"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:1124
+#: src/views/mail/composer/stamp-composer.c:1262
 msgid "Date"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:1131
+#: src/views/mail/composer/stamp-composer.c:1269
 msgid "Choose date"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:1145
+#: src/views/mail/composer/stamp-composer.c:1283
 msgid "Time"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:1152
+#: src/views/mail/composer/stamp-composer.c:1290
 msgid "Choose time"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:1234
+#: src/views/mail/composer/stamp-composer.c:1367
 msgid "_Schedule"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:1562
+#: src/views/mail/composer/stamp-composer.c:1386
+msgid "Send without subject?"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:1386
+msgid ""
+"This message has an empty subject field. The recipient may be unable to "
+"infer its scope or importance."
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:1435
+msgid "Template saved"
+msgstr ""
+
+#: src/views/mail/composer/stamp-composer.c:1773
 #, c-format
 msgid "Large image: %s"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:1563
+#: src/views/mail/composer/stamp-composer.c:1774
 #, c-format
 msgid "The image is %s. Choose a size:"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2009
-msgid "Redo"
+#: src/views/mail/composer/stamp-composer.c:1780
+#, c-format
+msgid "Actual Size (%s)"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2015
-msgid "Undo"
+#: src/views/mail/composer/stamp-composer.c:1790
+#, c-format
+msgid "Large (%s)"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2066
-msgid "Text"
+#: src/views/mail/composer/stamp-composer.c:1793
+#, c-format
+msgid "Medium (%s)"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2070
-msgid "URL"
+#: src/views/mail/composer/stamp-composer.c:1796
+#, c-format
+msgid "Small (%s)"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2078
-msgid "_Insert"
+#: src/views/mail/composer/stamp-composer.c:2100
+#, c-format
+msgid "Saved Draft (%s)"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2158
+#: src/views/mail/composer/stamp-composer.c:2239
 msgid "No Signature"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2367
+#: src/views/mail/composer/stamp-composer.c:2526
 msgid "Changes detected"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2367
+#: src/views/mail/composer/stamp-composer.c:2526
 msgid ""
 "You have modified this mail and closing this window will lead to loss of "
 "those changes. How do you want to proceed?"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2368
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:131
-#: src/views/mail/message-list/stamp-message-list-item.c:544
-msgid "Close"
-msgstr ""
-
-#: src/views/mail/composer/stamp-composer.c:2369
+#: src/views/mail/composer/stamp-composer.c:2528
 msgid "Save Draft"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2370
+#: src/views/mail/composer/stamp-composer.c:2529
 msgid "Continue Editing"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2616
+#: src/views/mail/composer/stamp-composer.c:2949
 msgid "%a, %b %-e, %Y at %-l:%M %p"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2652
+#: src/views/mail/composer/stamp-composer.c:3002
 #, c-format
 msgid "On %s, %s wrote:"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2656
+#: src/views/mail/composer/stamp-composer.c:3007
 #, c-format
 msgid "---------- Forwarded message ----------"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2658
+#: src/views/mail/composer/stamp-composer.c:3009
 #, c-format
 msgid "From: %s<br/>"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2659
+#: src/views/mail/composer/stamp-composer.c:3010
 #, c-format
 msgid "Subject: %s<br/>"
 msgstr ""
 
-#: src/views/mail/composer/stamp-composer.c:2660
+#: src/views/mail/composer/stamp-composer.c:3011
 #, c-format
 msgid "Date: %s<br/>"
 msgstr ""
 
 #. impossible time or broken locale settings
-#: src/views/mail/conversation-list/stamp-conversation-item.c:120
-#: src/views/mail/conversation-list/stamp-conversation-item.c:468
+#: src/views/mail/conversation-list/stamp-conversation-item.c:126
+#: src/views/mail/conversation-list/stamp-conversation-item.c:582
 #: src/stamp-time-helpers.c:299
 msgid "Unknown"
 msgstr ""
@@ -929,8 +1138,8 @@ msgstr ""
 #: src/views/mail/conversation-list/stamp-conversation-list.blp:47
 #: src/views/mail/conversation-list/stamp-conversation-list.blp:55
 #: src/views/mail/conversation-list/stamp-conversation-list.blp:59
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:149
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:152
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:147
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:150
 msgid "Search Conversations"
 msgstr ""
 
@@ -947,24 +1156,25 @@ msgid "Selection"
 msgstr ""
 
 #: src/views/mail/conversation-list/stamp-conversation-list.blp:104
-#: src/views/mail/conversation-list/stamp-conversation-row.blp:64
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:85
+#: src/views/mail/conversation-list/stamp-conversation-row.c:246
 msgid "Trash"
 msgstr ""
 
 #: src/views/mail/conversation-list/stamp-conversation-list.blp:108
-#: src/views/mail/conversation-list/stamp-conversation-row.blp:57
-#: src/views/mail/conversation-list/stamp-conversation-row.blp:201
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1602
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:234
+#: src/stamp-preferences.blp:119 src/stamp-preferences.blp:132
 msgid "Move to Trash"
 msgstr ""
 
 #: src/views/mail/conversation-list/stamp-conversation-list.blp:115
 #: src/views/mail/conversation-list/stamp-conversation-list.blp:119
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:306
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1051
-#: src/views/mail/conversation-list/stamp-conversation-row.blp:26
-#: src/views/mail/conversation-list/stamp-conversation-row.blp:33
-#: src/views/mail/conversation-list/stamp-conversation-row.c:146
-#: src/views/mail/message-list/stamp-message-header.blp:327
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:309
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1593
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:40
+#: src/views/mail/conversation-list/stamp-conversation-row.c:241
+#: src/views/mail/message-list/stamp-message-header.blp:332
 msgid "Mark Read"
 msgstr ""
 
@@ -976,176 +1186,244 @@ msgstr ""
 msgid "Close Selection"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:190
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:193
 msgid "Scroll To Top"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:258
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:261
 msgid "No Mails Found"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:274
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:277
 msgid "Select All"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:280
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:283
 msgid "Unselect All"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:290
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1044
-#: src/views/mail/message-list/stamp-message-header.blp:311
-#: src/views/mail/message-list/stamp-message-list.blp:33
-#: src/views/mail/message-list/stamp-message-list.blp:216
-#: src/views/mail/message-list/stamp-message-list.blp:221
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:293
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1567
+#: src/views/mail/message-list/stamp-message-header.blp:316
+#: src/views/mail/message-list/stamp-message-list.blp:38
+#: src/views/mail/message-list/stamp-message-list.blp:237
+#: src/views/mail/message-list/stamp-message-list.blp:242
+#: src/views/mail/message-list/stamp-message-list.blp:326
 msgid "Reply"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:295
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1045
-#: src/views/mail/message-list/stamp-message-header.blp:316
-#: src/views/mail/message-list/stamp-message-list.blp:44
-#: src/views/mail/message-list/stamp-message-list.blp:226
-#: src/views/mail/message-list/stamp-message-list.blp:231
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:298
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1568
+#: src/views/mail/message-list/stamp-message-header.blp:321
+#: src/views/mail/message-list/stamp-message-list.blp:53
+#: src/views/mail/message-list/stamp-message-list.blp:247
+#: src/views/mail/message-list/stamp-message-list.blp:252
+#: src/views/mail/message-list/stamp-message-list.blp:327
 msgid "Reply All"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:300
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1046
-#: src/views/mail/message-list/stamp-message-header.blp:321
-#: src/views/mail/message-list/stamp-message-list.blp:55
-#: src/views/mail/message-list/stamp-message-list.blp:241
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:303
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1588
+#: src/views/mail/message-list/stamp-message-header.blp:326
+#: src/views/mail/message-list/stamp-message-list.blp:68
+#: src/views/mail/message-list/stamp-message-list.blp:262
+#: src/views/mail/message-list/stamp-message-list.blp:328
 msgid "Forward"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:312
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1053
-#: src/views/mail/conversation-list/stamp-conversation-row.c:137
-#: src/views/mail/message-list/stamp-message-header.blp:333
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:315
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1595
+#: src/views/mail/conversation-list/stamp-conversation-row.c:241
+#: src/views/mail/message-list/stamp-message-header.blp:338
 msgid "Mark Unread"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:318
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1058
-#: src/views/mail/message-list/stamp-message-header.blp:339
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:321
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1600
+#: src/views/mail/message-list/stamp-message-header.blp:344
 msgid "Mark Starred"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.blp:324
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1056
-#: src/views/mail/message-list/stamp-message-header.blp:345
+#: src/views/mail/conversation-list/stamp-conversation-list.blp:327
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1598
+#: src/views/mail/message-list/stamp-message-header.blp:350
 msgid "Mark Unstarred"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1091
+#: src/views/mail/conversation-list/stamp-conversation-list.c:237
+#, c-format
+msgid "Loading mails… %u mail received"
+msgid_plural "Loading mails… %u mails received"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1579
+#: src/views/mail/message-list/stamp-message-header.c:180
+msgid "No Subject"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1585
+#: src/views/mail/message-list/stamp-message-header.c:186
+msgid "Reply with Template"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1636
 msgid "Category"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1133
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1678
 #, c-format
 msgid "Move Selected Message to Trash"
 msgid_plural "Move %u Selected Messages to Trash"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1143
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1688
 #, c-format
 msgid "Mark Selected Message as Read"
 msgid_plural "Mark %u Selected Messages as Read"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1153
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1698
 #, c-format
 msgid "Move Selected Message…"
 msgid_plural "Move %u Selected Messages…"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1162
-#: src/views/mail/conversation-list/stamp-conversation-list.c:1833
+#: src/views/mail/conversation-list/stamp-conversation-list.c:1707
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2465
 #, c-format
 msgid "%u selected"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:2354
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2955
 msgid "All Mails"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:2355
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2956
 #: src/views/mail/message-list/stamp-message-header.blp:101
 msgid "Starred"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:2356
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2957
 #: src/views/mail/message-list/stamp-message-header.blp:71
 msgid "Attachment"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:2357
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2958
 msgid "Unread"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:2358
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2959
 msgid "Filter"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:2362
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2962
+msgid "Categories"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2966
 msgid "Newest First"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-list.c:2363
+#: src/views/mail/conversation-list/stamp-conversation-list.c:2967
 msgid "Oldest First"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-row.blp:183
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:211
+msgid "Replied"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:214
 #: src/views/mail/message-list/stamp-message-header.blp:53
 msgid "Replied to Mail"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-row.blp:192
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:222
+msgid "Forwarded"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:225
 #: src/views/mail/message-list/stamp-message-header.blp:62
 msgid "Forwarded Mail"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-row.blp:210
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:242
+msgid "Has attachments"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:245
 msgid "Mail Attachment"
 msgstr ""
 
-#: src/views/mail/conversation-list/stamp-conversation-row.blp:219
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:254
+msgid "Mail Priority"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:262
+#: src/views/mail/conversation-list/stamp-conversation-row.c:692
+msgid "Flagged"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-row.blp:265
 msgid "Flagged Mail"
 msgstr ""
 
-#: src/views/mail/folder-list/stamp-account-item.c:182
+#: src/views/mail/conversation-list/stamp-conversation-row.c:251
+#: src/views/mail/message-list/stamp-message-list.blp:277
+#: src/views/mail/message-list/stamp-message-list.blp:282
+#: src/stamp-preferences.blp:120 src/stamp-preferences.blp:133
+msgid "Archive"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-row.c:663
+msgid "High priority"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-row.c:663
+msgid "Low priority"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-row.c:692
+msgid "Not flagged"
+msgstr ""
+
+#: src/views/mail/conversation-list/stamp-conversation-row.c:712
+#, c-format
+msgid "%lu message in this conversation"
+msgid_plural "%lu messages in this conversation"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/mail/folder-list/stamp-account-item.c:146
+#: src/views/mail/folder-list/stamp-account-item.c:147
 msgid "Labels"
 msgstr ""
 
-#: src/views/mail/folder-list/stamp-account-item.c:182
-msgid "Folders"
-msgstr ""
-
-#: src/views/mail/folder-list/stamp-folder-item.c:217
+#: src/views/mail/folder-list/stamp-folder-item.c:254
 msgid "New message"
 msgstr ""
 
-#: src/views/mail/folder-list/stamp-folder-item.c:219
+#: src/views/mail/folder-list/stamp-folder-item.c:256
 #, c-format
 msgid "%d new message"
 msgid_plural "%d new messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/mail/folder-list/stamp-folder-item.c:229
+#: src/views/mail/folder-list/stamp-folder-item.c:266
 #: src/views/mail/message-list/stamp-message-list-item.blp:42
 #: src/views/mail/message-list/stamp-message-list-item.blp:62
 msgid "Show"
 msgstr ""
 
-#: src/views/mail/folder-list/stamp-folder-list.c:864
+#: src/views/mail/folder-list/stamp-folder-list.c:954
 msgid "Combined Inbox"
 msgstr ""
 
-#: src/views/mail/folder-list/stamp-folder-list.c:868
+#: src/views/mail/folder-list/stamp-folder-list.c:958
 msgid "All Mailboxes"
 msgstr ""
 
@@ -1158,9 +1436,29 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-#: src/views/mail/folder-list/stamp-folder-row.blp:41
-#: src/views/mail/folder-list/stamp-folder-row.blp:44
-msgid "Unread Messages"
+#: src/views/mail/folder-list/stamp-folder-row.c:77
+#, c-format
+msgid "%u Unread Message"
+msgid_plural "%u Unread Messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/mail/message-list/stamp-attachment-button.blp:4
+msgid "Open"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-attachment-button.blp:5
+msgid "Save As…"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-attachment-button.blp:6
+msgid "Rename…"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-attachment-button.blp:7
+#: src/stamp-preferences-account-editor.blp:53
+#: src/stamp-preferences-signatures-editor.blp:57
+msgid "Remove"
 msgstr ""
 
 #: src/views/mail/message-list/stamp-attachment-button.blp:18
@@ -1171,37 +1469,57 @@ msgstr ""
 msgid "Attachment Type Icon"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-attachment-button.c:318
+#: src/views/mail/message-list/stamp-attachment-button.c:266
+#: src/views/mail/message-list/stamp-attachment-button.c:279
+#, c-format
+msgid "Trust and open `%s`?"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-attachment-button.c:268
+#: src/views/mail/message-list/stamp-attachment-button.c:281
+msgid ""
+"Attachment may cause damage to your system if opened. Only open files from "
+"trusted sources."
+msgstr ""
+
+#: src/views/mail/message-list/stamp-attachment-button.c:271
+#: src/views/mail/message-list/stamp-attachment-button.c:284
+msgid "Open Anyway"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-attachment-button.c:365
 msgid "Attachment Saved"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-attachment-button.c:320
-#: src/views/mail/message-list/stamp-message-list-item.c:458
+#: src/views/mail/message-list/stamp-attachment-button.c:367
+#: src/views/mail/message-list/stamp-message-list-item.c:803
 msgid "Open Folder"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-attachment-button.c:337
-#: src/views/mail/message-list/stamp-message-list-item.c:1139
-#: src/stamp-preferences-account-editor.blp:31
+#: src/views/mail/message-list/stamp-attachment-button.c:382
+#: src/views/mail/message-list/stamp-message-list-item.c:1652
+#, c-format
+msgid "Save `%s`?"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-attachment-button.c:384
+#: src/views/mail/message-list/stamp-message-list-item.c:1654
+#: src/stamp-preferences-account-editor.blp:41
+#: src/stamp-preferences-out-of-office.blp:88
+#: src/stamp-preferences-out-of-office.c:82
+#: src/stamp-preferences-signatures-editor.blp:44
 msgid "Save"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-attachment-button.c:371
+#: src/views/mail/message-list/stamp-attachment-button.c:419
 msgid "Rename Attachment"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-attachment-button.c:371
+#: src/views/mail/message-list/stamp-attachment-button.c:419
 msgid "Enter a new name for the attachment:"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-attachment-button.c:381
-#: src/views/mail/message-list/stamp-message-list-item.c:658
-#: src/views/mail/message-list/stamp-message-list-item.c:1017
-#: src/stamp-application.c:244
-msgid "Cancel"
-msgstr ""
-
-#: src/views/mail/message-list/stamp-attachment-button.c:382
+#: src/views/mail/message-list/stamp-attachment-button.c:430
 msgid "Rename"
 msgstr ""
 
@@ -1229,94 +1547,93 @@ msgstr ""
 msgid "More CC Participants"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-header.blp:256
-#: src/views/stamp-tag.blp:42
-msgid "Copy Address"
-msgstr ""
-
 #: src/views/mail/message-list/stamp-message-header.blp:261
 #: src/views/stamp-tag.blp:47
-msgid "Search Address"
+msgid "Copy Address"
 msgstr ""
 
 #: src/views/mail/message-list/stamp-message-header.blp:266
 #: src/views/stamp-tag.blp:52
+msgid "Search Address"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-header.blp:271
+#: src/views/stamp-tag.blp:57
 msgid "Show Contact"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-header.blp:353
-#: src/views/mail/message-list/stamp-message-list-item.c:1015
-#: src/views/mail/message-list/stamp-message-list-item.c:1018
+#: src/views/mail/message-list/stamp-message-header.blp:358
+#: src/views/mail/message-list/stamp-message-list-item.c:1529
+#: src/views/mail/message-list/stamp-message-list-item.c:1532
 msgid "Unsubscribe"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-header.blp:359
+#: src/views/mail/message-list/stamp-message-header.blp:364
 msgid "Print…"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-header.blp:364
+#: src/views/mail/message-list/stamp-message-header.blp:369
 msgid "View Source"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-header.c:531
+#: src/views/mail/message-list/stamp-message-header.c:590
 #, c-format
 msgid ""
 "<b>%s</b> <small>(%s)</small>\n"
 "on behalf of <small>%s (%s)</small>"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:66
+#: src/views/mail/message-list/stamp-message-list.blp:79
 msgid "Edit"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:75
-#: src/views/mail/message-list/stamp-message-list.blp:78
-#: src/views/mail/message-list/stamp-message-list.blp:115
-#: src/views/mail/message-list/stamp-message-list.blp:118
+#: src/views/mail/message-list/stamp-message-list.blp:87
+msgid "Use Template"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list.blp:96
+#: src/views/mail/message-list/stamp-message-list.blp:99
+#: src/views/mail/message-list/stamp-message-list.blp:134
+#: src/views/mail/message-list/stamp-message-list.blp:137
 msgid "Search Messages"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:85
+#: src/views/mail/message-list/stamp-message-list.blp:106
 msgid "Move Message to Trash"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:92
+#: src/views/mail/message-list/stamp-message-list.blp:113
 msgid "Mark Message as Spam"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:99
+#: src/views/mail/message-list/stamp-message-list.blp:120
 msgid "Archive Message"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:130
-#: src/views/mail/message-list/stamp-message-list.blp:292
+#: src/views/mail/message-list/stamp-message-list.blp:149
+#: src/views/mail/message-list/stamp-message-list.blp:315
 msgid "No Conversation Selected"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:181
+#: src/views/mail/message-list/stamp-message-list.blp:202
 msgid "External"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:182
+#: src/views/mail/message-list/stamp-message-list.blp:203
 msgid "The sender is not part of your organization"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:236
+#: src/views/mail/message-list/stamp-message-list.blp:257
 msgid "Forward Current"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:246
-#: src/views/mail/message-list/stamp-message-list.blp:251
+#: src/views/mail/message-list/stamp-message-list.blp:267
+#: src/views/mail/message-list/stamp-message-list.blp:272
 msgid "Mark Junk"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list.blp:256
-#: src/views/mail/message-list/stamp-message-list.blp:261
-msgid "Archive"
-msgstr ""
-
-#: src/views/mail/message-list/stamp-message-list.blp:266
-#: src/views/mail/message-list/stamp-message-list.blp:271
+#: src/views/mail/message-list/stamp-message-list.blp:287
+#: src/views/mail/message-list/stamp-message-list.blp:292
 msgid "Move To Trash"
 msgstr ""
 
@@ -1324,64 +1641,113 @@ msgstr ""
 msgid "This message contains remote images"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.blp:80
-msgid "RSVP"
+#: src/views/mail/message-list/stamp-message-list-item.blp:94
+msgid "Remove from Calendar"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.blp:109
+#: src/views/mail/message-list/stamp-message-list-item.blp:105
+msgid "Removed from calendar"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.blp:115
+msgid "Respond…"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.blp:145
 msgid "Save All…"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:145
+#: src/views/mail/message-list/stamp-message-list-item.c:149
+msgid "Message could not be decrypted"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:156
+msgid "Message decrypted"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:418
 #, c-format
 msgid "Sender %s wants a read receipt"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:197
-msgid "Valid Encryption"
-msgstr ""
-
-#: src/views/mail/message-list/stamp-message-list-item.c:259
+#: src/views/mail/message-list/stamp-message-list-item.c:515
 #, c-format
 msgid "%d Attachment (%s)"
 msgid_plural "%d Attachments (%s)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:456
+#: src/views/mail/message-list/stamp-message-list-item.c:720
+msgid "attachment"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:801
 msgid "Attachments Saved"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:476
+#: src/views/mail/message-list/stamp-message-list-item.c:821
 msgid "Select destination folder"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:541
+#: src/views/mail/message-list/stamp-message-list-item.c:876
 msgid "Signature Details"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:654
+#: src/views/mail/message-list/stamp-message-list-item.c:951
+msgid "The meeting could not be removed from the calendar"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:964
+#: src/backend/stamp-meeting-response.c:157
+msgid "The meeting response could not be saved or sent"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:999
+msgid "Meeting removal failed"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:999
+msgid "Meeting response failed"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:1083
 #, c-format
 msgid "%s wants to know whether you can join this meeting"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:656
-msgid "RVSP"
+#: src/views/mail/message-list/stamp-message-list-item.c:1083
+msgid ""
+"Your choice will be saved in the calendar without notifying the organizer."
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:659
+#: src/views/mail/message-list/stamp-message-list-item.c:1085
+msgid "Respond to Meeting"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:1088
 msgid "Decline"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:661
+#: src/views/mail/message-list/stamp-message-list-item.c:1090
+#: src/views/mail/message-list/stamp-meeting-details.c:112
 msgid "Tentative"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:662
+#: src/views/mail/message-list/stamp-message-list-item.c:1091
 msgid "Accept"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:1013
+#: src/views/mail/message-list/stamp-message-list-item.c:1160
+#, c-format
+msgid "Read: %s"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:1161
+#, c-format
+msgid "Your message from %s has been opened on %s."
+msgstr ""
+
+#: src/views/mail/message-list/stamp-message-list-item.c:1527
 #, c-format
 msgid ""
 "Are you sure you want to unsubscribe from the mailing list?\n"
@@ -1389,40 +1755,247 @@ msgid ""
 "Unsubscribe URL: %s"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:1168
+#: src/views/mail/message-list/stamp-message-list-item.c:1683
 msgid "Save Image As…"
 msgstr ""
 
-#: src/views/mail/message-list/stamp-message-list-item.c:1258
+#: src/views/mail/message-list/stamp-message-list-item.c:1776
 msgid "E-Mail Message"
 msgstr ""
 
-#: src/views/mail/stamp-mail-view.blp:176
+#: src/views/mail/message-list/stamp-meeting-details.c:106
+msgid "Accepted"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:109
+msgid "Declined"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:115
+msgid "Delegated"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:117
+msgid "No response yet"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:249
+msgid "local time"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:275
+#: src/views/mail/message-list/stamp-meeting-details.c:279
+msgid "%a, %-d %b %Y"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:284
+#, c-format
+msgid "%s (all day)"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:336
+msgid "Meeting Cancelled"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:336
+msgid "Meeting Response"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:336
+msgid "Meeting Invitation"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:336
+msgid "Calendar Event"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:342
+msgid "Untitled Meeting"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:357
+#, c-format
+msgid "%u day"
+msgid_plural "%u days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:363
+#, c-format
+msgid "%u hour"
+msgid_plural "%u hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:367
+#: src/views/mail/message-list/stamp-meeting-details.c:375
+#, c-format
+msgid "%u minute"
+msgid_plural "%u minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Translators: hours followed by the remaining minutes.
+#: src/views/mail/message-list/stamp-meeting-details.c:370
+#, c-format
+msgid "%s %s"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:385
+msgid "Date and time not specified"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.c:394
+msgid "This occurrence only"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.blp:39
+msgid "When"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.blp:70
+msgid "Recurrence"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.blp:101
+msgid "Applies to"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.blp:132
+msgid "Location"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.blp:163
+msgid "Organizer"
+msgstr ""
+
+#: src/views/mail/message-list/stamp-meeting-details.blp:192
+msgid "Your response"
+msgstr ""
+
+#: src/views/mail/stamp-mail-view.blp:139
 msgid "Details"
 msgstr ""
 
-#: src/views/mail/stamp-mail-view.c:231
-msgid "Conversations moved to trash"
+#: src/views/mail/stamp-mail-view.c:293
+msgid "Conversations moved to archives"
 msgstr ""
 
-#: src/views/mail/stamp-mail-view.c:232
-msgid "_Undo"
-msgstr ""
-
-#: src/views/mail/stamp-mail-view.c:438
+#: src/views/mail/stamp-mail-view.c:296
 msgid "Conversations moved to junk"
 msgstr ""
 
-#: src/views/mail/stamp-mail-view.c:462
-msgid "Conversations moved to archives"
+#: src/views/mail/stamp-mail-view.c:300
+msgid "Conversations moved to trash"
+msgstr ""
+
+#: src/views/mail/stamp-mail-view.c:305
+msgid "_Undo"
 msgstr ""
 
 #: src/views/stamp-header-bar.blp:16 src/views/stamp-header-bar.blp:19
 msgid "Menu"
 msgstr ""
 
-#: src/views/stamp-header-bar.blp:28 src/stamp-window.blp:73
+#: src/views/stamp-header-bar.blp:28 src/stamp-window.blp:68
 msgid "_Online Accounts…"
+msgstr ""
+
+#: src/views/stamp-header-bar.blp:35
+msgid "_Preferences"
+msgstr ""
+
+#: src/views/stamp-header-bar.blp:40
+msgid "_Keyboard Shortcuts"
+msgstr ""
+
+#: src/views/stamp-header-bar.blp:45
+msgid "_About Stamp"
+msgstr ""
+
+#: src/views/stamp-header-bar.blp:52 src/stamp-application.c:518
+msgid "_Quit"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.blp:29
+#: src/views/stamp-rich-text-editor.blp:38
+msgid "Bold"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.blp:43
+#: src/views/stamp-rich-text-editor.blp:52
+msgid "Italic"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.blp:57
+#: src/views/stamp-rich-text-editor.blp:66
+msgid "Underline"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.blp:71
+#: src/views/stamp-rich-text-editor.blp:80
+msgid "Strike Through"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.blp:91
+#: src/views/stamp-rich-text-editor.blp:100
+msgid "Bullet List"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.blp:105
+#: src/views/stamp-rich-text-editor.blp:114
+msgid "Numbered List"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.blp:120
+#: src/views/stamp-rich-text-editor.blp:128
+#: src/views/stamp-rich-text-editor.c:149
+msgid "Insert Link"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.blp:140
+#: src/views/stamp-rich-text-editor.blp:148
+msgid "Remove Format"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.c:154
+msgid "Text"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.c:155
+msgid "URL"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.c:164
+msgid "_Insert"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.c:208
+msgid "Redo"
+msgstr ""
+
+#: src/views/stamp-rich-text-editor.c:209
+msgid "Undo"
+msgstr ""
+
+#: src/views/stamp-date-time-picker.blp:30
+msgid "Select Date"
+msgstr ""
+
+#: src/views/stamp-date-time-picker.blp:48
+msgid "Select Time"
+msgstr ""
+
+#: src/views/stamp-date-time-picker.blp:63
+msgid "Hour"
+msgstr ""
+
+#: src/views/stamp-date-time-picker.blp:79
+msgid "Minute"
+msgstr ""
+
+#: src/views/stamp-date-time-picker.blp:95
+msgid "Time of Day"
 msgstr ""
 
 #: src/views/stamp-tag.blp:12
@@ -1494,29 +2067,38 @@ msgctxt "Shortcut window description"
 msgid "Print Current Mail"
 msgstr ""
 
-#: src/stamp-application.c:239
+#: src/shortcuts-dialog.blp:68
+msgctxt "Shortcut window description"
+msgid "View Source of Current Mail"
+msgstr ""
+
+#: src/stamp-application.c:272
 #, c-format
 msgid "Enter the password for “%s”, token “%s”"
 msgstr ""
 
-#: src/stamp-application.c:241
+#: src/stamp-application.c:274
 #, c-format
 msgid "Enter the password for “%s”"
 msgstr ""
 
-#: src/stamp-application.c:243
+#: src/stamp-application.c:276
 msgid "Enter Password"
 msgstr ""
 
-#: src/stamp-application.c:245
+#: src/stamp-application.c:278
 msgid "Decrypt"
 msgstr ""
 
-#: src/stamp-application.c:335
+#: src/stamp-application.c:411
 msgid "translator-credits"
 msgstr ""
 
-#: src/stamp-application.c:379
+#: src/stamp-application.c:417
+msgid "Sponsors"
+msgstr ""
+
+#: src/stamp-application.c:511
 #, c-format
 msgid ""
 "%u message is scheduled to be sent later and will only be sent while the "
@@ -1527,11 +2109,11 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/stamp-application.c:384
+#: src/stamp-application.c:516
 msgid "Scheduled messages pending"
 msgstr ""
 
-#: src/stamp-application.c:473
+#: src/stamp-application.c:637
 msgid "Start window hidden"
 msgstr ""
 
@@ -1557,90 +2139,117 @@ msgid "Start during system startup in background"
 msgstr ""
 
 #: src/stamp-preferences.blp:36
+msgid "Mark Mails Read Automatically"
+msgstr ""
+
+#: src/stamp-preferences.blp:37
+msgid "Mark mails read once they have been shown for the timeout"
+msgstr ""
+
+#: src/stamp-preferences.blp:41
 msgid "Mark Read Timeout"
 msgstr ""
 
-#: src/stamp-preferences.blp:40 src/stamp-preferences.blp:61
+#: src/stamp-preferences.blp:45
 msgid "sec"
 msgstr ""
 
-#: src/stamp-preferences.blp:56
-msgid "Folder Refresh Interval"
+#: src/stamp-preferences.blp:61
+msgid "Play Incoming Sound"
 msgstr ""
 
-#: src/stamp-preferences.blp:57
-msgid "Interval after which folders should be checked for changes"
+#: src/stamp-preferences.blp:62
+msgid "Audio notification for new incoming mails"
 msgstr ""
 
-#: src/stamp-preferences.blp:75
+#: src/stamp-preferences.blp:67
 msgid "Visual"
 msgstr ""
 
-#: src/stamp-preferences.blp:78
+#: src/stamp-preferences.blp:70
 msgid "Always Show Images"
 msgstr ""
 
-#: src/stamp-preferences.blp:79
+#: src/stamp-preferences.blp:71
 msgid "Except for Junk and Trash folders"
 msgstr ""
 
-#: src/stamp-preferences.blp:83
+#: src/stamp-preferences.blp:75
 msgid "Load Verified Company Logos from BIMI"
 msgstr ""
 
-#: src/stamp-preferences.blp:84
+#: src/stamp-preferences.blp:76
 msgid ""
 "Should offer more trust and provide protection against phishing attempts"
 msgstr ""
 
-#: src/stamp-preferences.blp:88
+#: src/stamp-preferences.blp:80
 msgid "Show important mails on top"
 msgstr ""
 
-#: src/stamp-preferences.blp:93
-msgid "Audio"
+#: src/stamp-preferences.blp:84
+msgid "Vertical Mail View"
 msgstr ""
 
-#: src/stamp-preferences.blp:96
-msgid "Play Incoming Sound"
+#: src/stamp-preferences.blp:85
+msgid "Show the message below the mail list in desktop mode"
 msgstr ""
 
-#: src/stamp-preferences.blp:97
-msgid "Audio notification for new incoming mails"
-msgstr ""
-
-#: src/stamp-preferences.blp:102
+#: src/stamp-preferences.blp:90 src/stamp-preferences-signatures.blp:5
+#: src/stamp-preferences-signatures.blp:11
+#: src/stamp-preferences-signatures.blp:17
 msgid "Signatures"
 msgstr ""
 
-#: src/stamp-preferences.blp:105
-msgid "Add Signature"
+#: src/stamp-preferences.blp:93
+msgid "Manage Signatures"
 msgstr ""
 
-#: src/stamp-preferences.blp:113 src/stamp-preferences.blp:117
+#: src/stamp-preferences.blp:94
+msgid "Create and edit your email signatures"
+msgstr ""
+
+#: src/stamp-preferences.blp:103
+msgid "Go Next"
+msgstr ""
+
+#: src/stamp-preferences.blp:110
+msgid "Swipe Gestures"
+msgstr ""
+
+#: src/stamp-preferences.blp:113
+msgid "Swipe Right"
+msgstr ""
+
+#: src/stamp-preferences.blp:118 src/stamp-preferences.blp:131
+msgid "Toggle Read"
+msgstr ""
+
+#: src/stamp-preferences.blp:126
+msgid "Swipe Left"
+msgstr ""
+
+#: src/stamp-preferences.blp:141 src/stamp-preferences.blp:145
 msgid "Accounts"
 msgstr ""
 
-#: src/stamp-preferences.c:150 src/stamp-window.c:205
+#: src/stamp-preferences.c:164 src/stamp-window.c:289
 msgid "Waiting for new emails"
 msgstr ""
 
 #: src/stamp-preferences-account-editor.blp:5
 #: src/stamp-preferences-account-editor.blp:11
-#: src/stamp-preferences-account-editor.blp:17
+#: src/stamp-preferences-account-editor.blp:27
 msgid "Alias"
 msgstr ""
 
-#: src/stamp-preferences-account-editor.blp:20
+#: src/stamp-preferences-account-editor.blp:30
 msgid "Email"
 msgstr ""
 
-#: src/stamp-preferences-account-editor.blp:25
+#: src/stamp-preferences-account-editor.blp:35
+#: src/stamp-preferences-signatures-editor.blp:28
 msgid "Name"
-msgstr ""
-
-#: src/stamp-preferences-account-editor.blp:42
-msgid "Remove"
 msgstr ""
 
 #: src/stamp-preferences-account.blp:5 src/stamp-preferences-account.blp:11
@@ -1655,104 +2264,279 @@ msgstr ""
 msgid "Default Signature"
 msgstr ""
 
+#: src/stamp-preferences-account.blp:24
+#: src/stamp-preferences-out-of-office.blp:5
+#: src/stamp-preferences-out-of-office.blp:9
+#: src/stamp-preferences-out-of-office.blp:27
+msgid "Out of Office"
+msgstr ""
+
 #: src/stamp-preferences-account.blp:25
+#: src/stamp-preferences-out-of-office.blp:28
+msgid "Automatically reply to incoming messages while you are away"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:38
 msgid "Aliases"
 msgstr ""
 
-#: src/stamp-preferences-account.blp:26
+#: src/stamp-preferences-account.blp:39
 msgid "Add different names or email addresses to your account"
 msgstr ""
 
-#: src/stamp-preferences-account.blp:29
+#: src/stamp-preferences-account.blp:42
 msgid "Alias Preferences"
 msgstr ""
 
-#: src/stamp-preferences-account.blp:35
+#: src/stamp-preferences-account.blp:46
 msgid "Add Alias"
 msgstr ""
 
-#: src/stamp-preferences-account.blp:41
+#: src/stamp-preferences-account.blp:53
 msgid "Notifications"
 msgstr ""
 
-#: src/stamp-preferences-account.blp:44
+#: src/stamp-preferences-account.blp:56
 msgid "Folder Notifications"
 msgstr ""
 
-#: src/stamp-preferences-account.blp:45
+#: src/stamp-preferences-account.blp:57
 msgid "Select which folders trigger notifications"
 msgstr ""
 
-#: src/stamp-preferences-account.blp:48
+#: src/stamp-preferences-account.blp:60
 msgid "Notification Mode"
 msgstr ""
 
-#: src/stamp-preferences-account.blp:54
-msgid "Security"
-msgstr ""
-
-#: src/stamp-preferences-account.blp:57
-msgid "PGP Key"
-msgstr ""
-
-#: src/stamp-preferences-account.blp:58
-msgid "Select the PGP key to use for signing and encryption"
-msgstr ""
-
-#: src/stamp-preferences-account.blp:62
-msgid "S/MIME Signing Certificate"
-msgstr ""
-
-#: src/stamp-preferences-account.blp:63
-msgid "Select the certificate to use for S/MIME signing"
-msgstr ""
-
-#: src/stamp-preferences-account.blp:67
-msgid "S/MIME Encryption Certificate"
-msgstr ""
-
-#: src/stamp-preferences-account.blp:68
-msgid "Select the certificate to use for S/MIME encryption"
-msgstr ""
-
-#: src/stamp-preferences-account.blp:73
+#: src/stamp-preferences-account.blp:66
 msgid "Custom Folders"
 msgstr ""
 
-#: src/stamp-preferences-account.blp:74
+#: src/stamp-preferences-account.blp:67
 msgid "Enable notifications for selected folders"
 msgstr ""
 
-#: src/stamp-preferences-account.c:193 src/stamp-preferences-account.c:407
-#: src/stamp-preferences-account.c:444
-msgid "None"
+#: src/stamp-preferences-account.blp:72
+msgid "Security"
 msgstr ""
 
-#: src/stamp-preferences-account.c:350
+#: src/stamp-preferences-account.blp:75
+msgid "PGP Key"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:76
+msgid "Select the PGP key to use for signing and encryption"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:80
+msgid "S/MIME Signing Certificate"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:81
+msgid "Select the certificate to use for S/MIME signing"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:85
+msgid "S/MIME Encryption Certificate"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:86
+msgid "Select the certificate to use for S/MIME encryption"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:91
+msgid "Appearance"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:92
+msgid "Color for the account badge in the combined inbox"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:95
+msgid "Reset to Automatic"
+msgstr ""
+
+#: src/stamp-preferences-account.blp:97
+msgid "Reset to automatically generated color"
+msgstr ""
+
+#: src/stamp-preferences-account.c:354
+msgid "Blue"
+msgstr ""
+
+#: src/stamp-preferences-account.c:355
+msgid "Cyan"
+msgstr ""
+
+#: src/stamp-preferences-account.c:356
+msgid "Green"
+msgstr ""
+
+#: src/stamp-preferences-account.c:357
+msgid "Lime"
+msgstr ""
+
+#: src/stamp-preferences-account.c:358
+msgid "Yellow"
+msgstr ""
+
+#: src/stamp-preferences-account.c:359
+msgid "Gold"
+msgstr ""
+
+#: src/stamp-preferences-account.c:360
+msgid "Orange"
+msgstr ""
+
+#: src/stamp-preferences-account.c:361
+msgid "Raspberry"
+msgstr ""
+
+#: src/stamp-preferences-account.c:362
+msgid "Magenta"
+msgstr ""
+
+#: src/stamp-preferences-account.c:363
+msgid "Purple"
+msgstr ""
+
+#: src/stamp-preferences-account.c:364
+msgid "Violet"
+msgstr ""
+
+#: src/stamp-preferences-account.c:365
+msgid "Beige"
+msgstr ""
+
+#: src/stamp-preferences-account.c:366
+msgid "Brown"
+msgstr ""
+
+#: src/stamp-preferences-account.c:367
+msgid "Gray"
+msgstr ""
+
+#: src/stamp-preferences-account.c:502
 msgid "Inbox"
 msgstr ""
 
-#: src/stamp-preferences-account.c:350
+#: src/stamp-preferences-account.c:502
 msgid "All"
 msgstr ""
 
-#: src/stamp-preferences-account.c:350
+#: src/stamp-preferences-account.c:502
 msgid "Custom"
 msgstr ""
 
-#: src/stamp-preferences-account.c:889
+#: src/stamp-preferences-account.c:1044
 msgid "Edit Alias"
 msgstr ""
 
-#: src/stamp-preferences-account.c:891
+#: src/stamp-preferences-account.c:1046
 msgid "New Alias"
 msgstr ""
 
-#: src/stamp-preferences-signatures.c:163
+#: src/stamp-preferences-out-of-office.blp:21
+msgid "Dismiss"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:31
+msgid "Automatic Replies"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:36
+msgid "Disabled"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:37
+msgid "Enabled"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:38
+msgid "Scheduled"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:44
+msgid "Start"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:50
+msgid "End"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:58
+#: src/stamp-preferences-out-of-office.blp:103
+#: src/stamp-preferences-out-of-office.c:455
+msgid "Reply to People in Your Organization"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:72
+#: src/stamp-preferences-out-of-office.blp:128
+#: src/stamp-preferences-out-of-office.blp:138
+msgid "Reply to People Outside Your Organization"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:89
+#: src/stamp-preferences-out-of-office.c:83
+msgid "Save Automatic Replies"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:143
+msgid "Nobody"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:144
+msgid "Contacts Only"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:145
+msgid "Everyone"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.blp:152
+#: src/stamp-preferences-out-of-office.c:456
+msgid "External Reply"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.c:269
+msgid "Could Not Load Automatic Replies"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.c:315
+#: src/stamp-preferences-out-of-office.c:352
+msgid "Could Not Save Automatic Replies"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.c:352
+msgid "Could not read the reply HTML"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.c:396
+msgid "Saving…"
+msgstr ""
+
+#: src/stamp-preferences-out-of-office.c:397
+msgid "Saving automatic replies…"
+msgstr ""
+
+#: src/stamp-preferences-signatures.blp:18
+msgid "Signatures are appended to outgoing messages"
+msgstr ""
+
+#: src/stamp-preferences-signatures.blp:21
+msgid "Add Signature"
+msgstr ""
+
+#: src/stamp-preferences-signatures-editor.blp:5
+#: src/stamp-preferences-signatures-editor.blp:11
+msgid "Signature"
+msgstr ""
+
+#: src/stamp-preferences-signatures.c:279
 msgid "Edit Signature"
 msgstr ""
 
-#: src/stamp-preferences-signatures.c:177
+#: src/stamp-preferences-signatures.c:287
 msgid "New Signature"
 msgstr ""
 
@@ -1800,14 +2584,61 @@ msgstr ""
 msgid "%b %d %Y"
 msgstr ""
 
-#: src/stamp-window.blp:42
+#: src/stamp-window.blp:37
 msgid "Loading configuration"
 msgstr ""
 
-#: src/stamp-window.blp:64
+#: src/stamp-window.blp:59
 msgid "Stamp uses email accounts configured in System Settings."
 msgstr ""
 
-#: src/stamp-window.blp:111
-msgid "Calendar"
+#: src/backend/stamp-meeting-response.c:53
+msgid "Invalid meeting response"
+msgstr ""
+
+#: src/backend/stamp-meeting-response.c:67
+msgid "The invitation has no event ID or organizer"
+msgstr ""
+
+#: src/backend/stamp-meeting-response.c:179
+msgid "No suitable calendar is available for this account"
+msgstr ""
+
+#: src/backend/stamp-meeting-response.c:208
+#: src/backend/stamp-meeting-response.c:356
+msgid "The invitation has no event ID"
+msgstr ""
+
+#: src/backend/stamp-meeting-response.c:280
+msgid "The meeting calendar is read-only"
+msgstr ""
+
+#: src/backend/stamp-meeting-response.c:296
+msgid "The meeting is no longer in the account calendars"
+msgstr ""
+
+#: src/backend/stamp-meeting-response.c:311
+msgid "The default calendar is read-only"
+msgstr ""
+
+#: src/backend/stamp-meeting-response.c:362
+msgid "The calendar contains a newer version of this meeting"
+msgstr ""
+
+#: src/backend/stamp-meeting-response.c:367
+msgid "The cancellation date does not match the calendar entry"
+msgstr ""
+
+#: src/backend/stamp-m365-calendar.c:68
+#, c-format
+msgid "Could not determine the default calendar (HTTP %u)"
+msgstr ""
+
+#: src/backend/stamp-m365-calendar.c:79
+msgid "The server returned no default calendar"
+msgstr ""
+
+#: src/backend/stamp-m365-calendar.c:177
+#, c-format
+msgid "Could not load calendar colors (HTTP %u)"
 msgstr ""
