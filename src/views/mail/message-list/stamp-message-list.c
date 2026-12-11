@@ -32,7 +32,7 @@
 #include "stamp-settings.h"
 #include "stamp-window.h"
 
-#define MARK_READ_TIMEOUT_SECONDS 3
+#define MARK_READ_TIMEOUT_MS 1500
 
 struct _StampMessageList {
   AdwBreakpointBin parent_instance;
@@ -468,7 +468,7 @@ mark_visible_messages_as_read (StampMessageList *self)
   if (!g_settings_get_boolean (STAMP_SETTINGS_MAIL, STAMP_PREFS_MAIL_MARK_READ_AUTOMATICALLY))
     return;
 
-  self->mark_read_handler = g_timeout_add_seconds_once (MARK_READ_TIMEOUT_SECONDS, on_mark_read_timeout, self);
+  self->mark_read_handler = g_timeout_add_once (MARK_READ_TIMEOUT_MS, on_mark_read_timeout, self);
 }
 
 static void
