@@ -1555,7 +1555,7 @@ handle_popover (RowData *row_data,
   guint position = gtk_list_item_get_position (row_data->list_item);
   GtkSelectionModel *model = gtk_list_view_get_model (GTK_LIST_VIEW (row_data->self->listview));
   GList *categories;
-  GPtrArray *labels;
+  g_autoptr (GPtrArray) labels = NULL;
   StampConversationItem *conversation_item;
   StampAccount *account;
 
@@ -1623,7 +1623,7 @@ handle_popover (RowData *row_data,
 
       action = g_action_map_lookup_action (G_ACTION_MAP (row_data->self->actions), action_name);
       g_simple_action_set_state (G_SIMPLE_ACTION (action), g_variant_new_boolean (FALSE));
-      for (gint idx = 0; idx < labels->len; idx++) {
+      for (guint idx = 0; labels && idx < labels->len; idx++) {
         gchar *cat_name = labels->pdata[idx];
 
         if (g_strcmp0 (cat_name, action_name + 4) == 0) {
