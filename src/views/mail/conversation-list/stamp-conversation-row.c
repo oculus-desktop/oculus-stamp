@@ -794,7 +794,7 @@ transfer_labels_to_box (GBinding     *binding,
 {
   StampConversationRow *self = STAMP_CONVERSATION_ROW (user_data);
   GListStore *store = g_object_get_data (G_OBJECT (self->labels), "store");
-  GPtrArray *labels = g_value_get_pointer (from);
+  g_autoptr (GPtrArray) labels = g_value_get_pointer (from);
 
   g_list_store_remove_all (store);
 
