@@ -25,6 +25,9 @@
 
 G_BEGIN_DECLS
 
+GdkTexture *
+stamp_avatar_texture_new_from_bytes (GBytes *bytes);
+
 void
 stamp_avatar_loader_lookup (StampAccount *account,
                             const gchar  *sender,

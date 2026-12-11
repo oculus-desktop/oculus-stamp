@@ -19,12 +19,57 @@
 
 #include "stamp-avatar-loader.h"
 
+#include <gdk-pixbuf/gdk-pixbuf.h>
+
+#define AVATAR_MAX_SIZE 192
+
 typedef struct {
   GFunc callback;
   gpointer user_data;
 } LookupData;
 
 static GHashTable *textures;
+
+static void
+on_size_prepared (GdkPixbufLoader *loader,
+                  gint             width,
+                  gint             height,
+                  gpointer         user_data)
+{
+  if (width > AVATAR_MAX_SIZE || height > AVATAR_MAX_SIZE) {
+    gdouble scale = AVATAR_MAX_SIZE / MAX (width, height);
+
+    gdk_pixbuf_loader_set_size (loader, MAX (1, width * scale), MAX (1, (height * scale)));
+  }
+}
+
+GdkTexture *
+stamp_avatar_texture_new_from_bytes (GBytes *bytes)
+{
+  g_autoptr (GdkPixbufLoader) loader = gdk_pixbuf_loader_new ();
+  GdkPixbuf *pixbuf;
+  gsize size;
+  const guchar *data = g_bytes_get_data (bytes, &size);
+  gboolean ok;
+  g_autoptr (GBytes) pixels = NULL;
+
+  g_signal_connect (loader, "size-prepared", G_CALLBACK (on_size_prepared), NULL);
+
+  ok = gdk_pixbuf_loader_write (loader, data, size, NULL);
+  ok = gdk_pixbuf_loader_close (loader, NULL) && ok;
+  pixbuf = ok ? gdk_pixbuf_loader_get_pixbuf (loader) : NULL;
+
+  if (!pixbuf)
+    return gdk_texture_new_from_bytes (bytes, NULL);
+
+  pixels = g_bytes_new_with_free_func (gdk_pixbuf_read_pixels (pixbuf),
+                                       gdk_pixbuf_get_byte_length (pixbuf),
+                                       g_object_unref, g_object_ref (pixbuf));
+
+  return gdk_memory_texture_new (gdk_pixbuf_get_width (pixbuf), gdk_pixbuf_get_height (pixbuf),
+                                 gdk_pixbuf_get_has_alpha (pixbuf) ? GDK_MEMORY_R8G8B8A8 : GDK_MEMORY_R8G8B8,
+                                 pixels, gdk_pixbuf_get_rowstride (pixbuf));
+}
 
 static void
 on_texture_finalized (gpointer  data,
@@ -50,7 +95,7 @@ get_texture (GBytes *bytes)
   if (texture)
     return g_object_ref (texture);
 
-  texture = gdk_texture_new_from_bytes (bytes, NULL);
+  texture = stamp_avatar_texture_new_from_bytes (bytes);
   if (texture) {
     g_hash_table_insert (textures, g_bytes_ref (bytes), texture);
     g_object_weak_ref (G_OBJECT (texture), on_texture_finalized, g_bytes_ref (bytes));

@@ -22,6 +22,8 @@
 #include <camel/camel.h>
 #include <glib/gi18n.h>
 
+#include "stamp-avatar-loader.h"
+
 struct _StampContactItem {
   GObject parent_instance;
 
@@ -132,11 +134,13 @@ stamp_contact_item_get_photo (StampContactItem *self)
   if (photo->type == E_CONTACT_PHOTO_TYPE_INLINED) {
     g_autoptr (GBytes) bytes = g_bytes_new (photo->data.inlined.data, photo->data.inlined.length);
 
-    texture = gdk_texture_new_from_bytes (bytes, NULL);
+    texture = stamp_avatar_texture_new_from_bytes (bytes);
   } else if (photo->type == E_CONTACT_PHOTO_TYPE_URI && g_str_has_prefix (photo->data.uri, "file://")) {
     g_autoptr (GFile) file = g_file_new_for_uri (photo->data.uri);
+    g_autoptr (GBytes) bytes = g_file_load_bytes (file, NULL, NULL, NULL);
 
-    texture = gdk_texture_new_from_file (file, NULL);
+    if (bytes)
+      texture = stamp_avatar_texture_new_from_bytes (bytes);
   }
 
   return texture;
