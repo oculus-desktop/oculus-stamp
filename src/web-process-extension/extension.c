@@ -193,6 +193,9 @@ on_send_request (WebKitWebPage     *web_page,
     return GDK_EVENT_PROPAGATE;
   }
 
+  if (g_strcmp0 (g_uri_get_scheme (uri), "https") != 0 && g_strcmp0 (g_uri_get_scheme (uri), "http") != 0)
+    return GDK_EVENT_STOP;
+
   if (GPOINTER_TO_INT (g_object_get_data (G_OBJECT (web_page), SHOW_IMAGES_KEY)))
     return GDK_EVENT_PROPAGATE;
 
