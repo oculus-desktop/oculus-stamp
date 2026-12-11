@@ -242,7 +242,7 @@ play_incoming_sound (void)
 static void
 send_pending_notification (gpointer user_data)
 {
-  GNotification *notification;
+  g_autoptr (GNotification) notification = NULL;
   g_autofree char *title = NULL;
 
   pending_debounce_id = 0;
