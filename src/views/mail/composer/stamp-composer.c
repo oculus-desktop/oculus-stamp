@@ -320,15 +320,16 @@ build_message (StampComposer *self,
   camel_mime_message_set_subject (message, gtk_editable_get_text (GTK_EDITABLE (self->subject)));
   camel_mime_message_set_date (message, CAMEL_MESSAGE_DATE_CURRENT, 0);
 
-  if (self->type == STAMP_COMPOSER_REPLY || self->type == STAMP_COMPOSER_REPLY_ALL) {
+  if (self->orig_message && (self->type == STAMP_COMPOSER_REPLY || self->type == STAMP_COMPOSER_REPLY_ALL || self->type == STAMP_COMPOSER_FORWARD)) {
     const gchar *msgid = camel_mime_message_get_message_id (self->orig_message);
     const gchar *refs = camel_medium_get_header (CAMEL_MEDIUM (self->orig_message), "References");
 
-    if (msgid)
-      camel_medium_set_header (CAMEL_MEDIUM (message), "In-Reply-To", msgid);
+    if (msgid && *msgid) {
+      g_autofree gchar *bracketed = msgid[0] == '<' ? g_strdup (msgid) : g_strdup_printf ("<%s>", msgid);
+      g_autofree gchar *newrefs = refs && *refs ? g_strdup_printf ("%s %s", refs, bracketed) : g_strdup (bracketed);
 
-    if (refs && msgid) {
-      g_autofree char *newrefs = g_strdup_printf ("%s %s", refs, msgid);
+      if (self->type != STAMP_COMPOSER_FORWARD)
+        camel_medium_set_header (CAMEL_MEDIUM (message), "In-Reply-To", bracketed);
 
       camel_medium_set_header (CAMEL_MEDIUM (message), "References", newrefs);
     }
