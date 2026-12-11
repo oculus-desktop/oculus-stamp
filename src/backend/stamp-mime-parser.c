@@ -24,6 +24,8 @@
 #include <secasn1.h>
 #include <secoid.h>
 
+#include "stamp-helper.h"
+
 struct _StampMimeParser {
   GObject parent_instance;
 
@@ -1637,6 +1639,11 @@ stamp_mime_parser_send_unsubscribe (StampMimeParser          *self,
   g_return_if_fail (unsubscribe != NULL);
   g_return_if_fail (unsubscribe->uri != NULL);
 
+  if (!stamp_uri_is_safe_remote (unsubscribe->uri, FALSE)) {
+    g_warning ("%s: Refusing to send unsubscribe request to %s", G_STRFUNC, unsubscribe->uri);
+    return;
+  }
+
   session = soup_session_new ();
   msg = soup_message_new ("POST", unsubscribe->uri);
 
@@ -1645,6 +1652,7 @@ stamp_mime_parser_send_unsubscribe (StampMimeParser          *self,
     return;
   }
 
+  soup_message_add_flags (msg, SOUP_MESSAGE_NO_REDIRECT);
   soup_message_headers_replace (soup_message_get_request_headers (msg), "Content-Type", "application/x-www-form-urlencoded");
 
   soup_session_send_and_read_async (session,
