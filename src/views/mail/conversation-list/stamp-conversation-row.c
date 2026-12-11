@@ -129,9 +129,6 @@ set_swipe_offset (gdouble  offset,
   gtk_widget_set_opacity (left, CLAMP (offset / 32.0, 0, 1));
   gtk_widget_set_opacity (right, CLAMP (-offset / 32.0, 0, 1));
 
-  gtk_widget_set_opacity (GTK_WIDGET (self->left_action_label), CLAMP ((offset - 64) / 24.0, 0, 1));
-  gtk_widget_set_opacity (GTK_WIDGET (self->right_action_label), CLAMP ((-offset - 64) / 24.0, 0, 1));
-
   if (parent && g_strcmp0 (gtk_widget_get_css_name (parent), "row") == 0) {
     if (offset != 0)
       gtk_widget_add_css_class (parent, "swipe-active");
