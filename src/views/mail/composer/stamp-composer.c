@@ -526,7 +526,7 @@ apply_crypto (CamelSession          *session,
 
       camel_cipher_context_sign_sync (cipher, NULL, CAMEL_CIPHER_HASH_SHA256, ipart, opart, cancellable, &local_error);
       if (local_error) {
-        g_set_error (error, G_IO_ERROR, 0, "PGP signing failed: %s", local_error->message);
+        g_set_error (error, G_IO_ERROR, 0, _("PGP signing failed: %s"), local_error->message);
         return FALSE;
       }
 
@@ -553,7 +553,7 @@ apply_crypto (CamelSession          *session,
 
       camel_cipher_context_encrypt_sync (cipher, NULL, recipients_list, ipart, opart, cancellable, &local_error);
       if (local_error) {
-        g_set_error (error, G_IO_ERROR, 0, "PGP encryption failed: %s", local_error->message);
+        g_set_error (error, G_IO_ERROR, 0, _("PGP encryption failed: %s"), local_error->message);
         return FALSE;
       }
 
@@ -580,13 +580,13 @@ apply_crypto (CamelSession          *session,
       g_autoptr (CamelMimeMessage) old = NULL;
 
       if (!sign_cert) {
-        g_set_error (error, G_IO_ERROR, 0, "S/MIME signing skipped: no signing certificate configured");
+        g_set_error (error, G_IO_ERROR, 0, _("S/MIME signing skipped: no signing certificate configured"));
         return FALSE;
       }
 
       camel_cipher_context_sign_sync (cipher, sign_cert, CAMEL_CIPHER_HASH_SHA256, ipart, opart, cancellable, &local_error);
       if (local_error) {
-        g_set_error (error, G_IO_ERROR, 0, "S/MIME signing failed: %s", local_error->message);
+        g_set_error (error, G_IO_ERROR, 0, _("S/MIME signing failed: %s"), local_error->message);
         return FALSE;
       }
 
@@ -605,7 +605,7 @@ apply_crypto (CamelSession          *session,
       g_autoptr (CamelMimeMessage) old = NULL;
 
       if (!encrypt_cert) {
-        g_set_error (error, G_IO_ERROR, 0, "S/MIME encryption skipped: no encryption certificate configured");
+        g_set_error (error, G_IO_ERROR, 0, _("S/MIME encryption skipped: no encryption certificate configured"));
         return FALSE;
       }
 
@@ -620,7 +620,7 @@ apply_crypto (CamelSession          *session,
 
       camel_cipher_context_encrypt_sync (cipher, encrypt_cert, recipients_list, ipart, opart, cancellable, &local_error);
       if (local_error) {
-        g_set_error (error, G_IO_ERROR, 0, "S/MIME encryption failed: %s", local_error->message);
+        g_set_error (error, G_IO_ERROR, 0, _("S/MIME encryption failed: %s"), local_error->message);
         return FALSE;
       }
 
