@@ -1178,6 +1178,7 @@ stamp_conversation_list_load_folder (StampConversationList *self,
     return;
 
   self->is_collection = FALSE;
+  g_list_free_full (g_steal_pointer (&self->collection_watchers), g_object_unref);
   if (self->collection)
     g_signal_handlers_disconnect_by_func (self->collection, on_collection_sources_changed, self);
   g_clear_object (&self->collection);
@@ -1304,8 +1305,10 @@ load_collection_idle (gpointer user_data)
 {
   StampConversationList *self = STAMP_CONVERSATION_LIST (user_data);
 
-  stamp_conversation_list_load_collection (self, self->collection);
   self->load_folder_handler = 0;
+
+  if (self->is_collection && self->collection)
+    stamp_conversation_list_load_collection (self, self->collection);
 }
 
 static void
