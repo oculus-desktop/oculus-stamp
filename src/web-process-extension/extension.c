@@ -34,7 +34,7 @@ on_user_message_received (WebKitWebPage     *page,
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS
   WebKitFrame *frame = webkit_web_page_get_main_frame (page);
   G_GNUC_END_IGNORE_DEPRECATIONS
-  JSCContext *jsc_context = webkit_frame_get_js_context (frame);
+  g_autoptr (JSCContext) jsc_context = webkit_frame_get_js_context (frame);
 
   if (g_strcmp0 (name, "get-body-html") == 0) {
     GVariant *parameters = webkit_user_message_get_parameters (message);
@@ -42,6 +42,9 @@ on_user_message_received (WebKitWebPage     *page,
     g_autoptr (JSCValue) html_value = NULL;
     g_autoptr (JSCValue) plain_value = NULL;
     g_autoptr (JSCValue) unquoted_value = NULL;
+    g_autofree gchar *html = NULL;
+    g_autofree gchar *plain = NULL;
+    g_autofree gchar *unquoted = NULL;
 
     if (g_variant_get_boolean (parameters)) {
       g_autoptr (JSCValue) flush = jsc_context_evaluate (jsc_context, "", -1);
@@ -66,11 +69,10 @@ on_user_message_received (WebKitWebPage     *page,
                                            "c.querySelectorAll('blockquote').forEach(function(e){e.remove();});"
                                            "return c.textContent;})();", -1);
 
-    reply = webkit_user_message_new ("get-body-html",
-                                     g_variant_new ("(sss)",
-                                                    jsc_value_to_string (html_value),
-                                                    jsc_value_to_string (plain_value),
-                                                    jsc_value_to_string (unquoted_value)));
+    html = jsc_value_to_string (html_value);
+    plain = jsc_value_to_string (plain_value);
+    unquoted = jsc_value_to_string (unquoted_value);
+    reply = webkit_user_message_new ("get-body-html", g_variant_new ("(sss)", html, plain, unquoted));
     webkit_user_message_send_reply (message, reply);
   } else if (g_strcmp0 (name, "get-page-height") == 0) {
     g_autoptr (JSCValue) value = NULL;
@@ -97,10 +99,11 @@ on_user_message_received (WebKitWebPage     *page,
     GVariant *parameters = webkit_user_message_get_parameters (message);
     const gchar *body_html = g_variant_get_string (parameters, NULL);
     g_autoptr (JSCValue) body = NULL;
+    g_autoptr (JSCValue) html_value = jsc_value_new_string (jsc_context, body_html);
     WebKitUserMessage *reply;
 
     body = jsc_context_evaluate (jsc_context, "document.querySelector('#message-body')", -1);
-    jsc_value_object_set_property (body, "innerHTML", jsc_value_new_string (jsc_context, body_html));
+    jsc_value_object_set_property (body, "innerHTML", html_value);
 
     reply = webkit_user_message_new ("set-body-html", NULL);
     webkit_user_message_send_reply (message, reply);
@@ -135,7 +138,7 @@ on_user_message_received (WebKitWebPage     *page,
     g_autoptr (JSCValue) document = NULL;
     g_autoptr (JSCValue) value = NULL;
     const gchar *command = g_variant_get_string (parameters, NULL);
-    JSCValue *param1 = jsc_value_new_string (jsc_context, command);
+    g_autoptr (JSCValue) param1 = jsc_value_new_string (jsc_context, command);
     JSCValue *params[] = { param1 };
 
     document = jsc_context_evaluate (jsc_context, "document", -1);
@@ -146,22 +149,26 @@ on_user_message_received (WebKitWebPage     *page,
       reply = webkit_user_message_new ("query-command-state", g_variant_new_boolean (jsc_value_to_boolean (value)));
       webkit_user_message_send_reply (message, reply);
     } else {
-      g_warning ("%s: Unknown feedback: %s", G_STRFUNC, jsc_value_to_string (value));
+      g_autofree gchar *feedback = jsc_value_to_string (value);
+
+      g_warning ("%s: Unknown feedback: %s", G_STRFUNC, feedback);
     }
   } else if (g_strcmp0 (name, "execute-editor-command") == 0) {
     GVariant *parameters = webkit_user_message_get_parameters (message);
     g_autoptr (JSCValue) document = NULL;
     g_autoptr (JSCValue) value = NULL;
-    const gchar **arguments = g_variant_get_strv (parameters, NULL);
-    JSCValue *param1 = jsc_value_new_string (jsc_context, arguments[0]);
-    JSCValue *param2 = jsc_value_new_boolean (jsc_context, FALSE);
-    JSCValue *param3 = jsc_value_new_string (jsc_context, arguments[1]);
+    g_autofree const gchar **arguments = g_variant_get_strv (parameters, NULL);
+    g_autoptr (JSCValue) param1 = jsc_value_new_string (jsc_context, arguments[0]);
+    g_autoptr (JSCValue) param2 = jsc_value_new_boolean (jsc_context, FALSE);
+    g_autoptr (JSCValue) param3 = jsc_value_new_string (jsc_context, arguments[1]);
     JSCValue *params[] = { param1, param2, param3 };
 
     document = jsc_context_evaluate (jsc_context, "document", -1);
     value = jsc_value_object_invoke_methodv (document, "execCommand", 3, params);
     if (!jsc_value_is_boolean (value)) {
-      g_warning ("%s: Unknown feedback: %s", G_STRFUNC, jsc_value_to_string (value));
+      g_autofree gchar *feedback = jsc_value_to_string (value);
+
+      g_warning ("%s: Unknown feedback: %s", G_STRFUNC, feedback);
     }
   } else {
     g_warning ("%s: Unhandled page message: %s", G_STRFUNC, name);
