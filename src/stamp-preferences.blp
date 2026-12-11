@@ -34,27 +34,7 @@ template $StampPreferences: Adw.PreferencesDialog {
 
       Adw.SwitchRow mark_read_automatically {
         title: _("Mark Mails Read Automatically");
-        subtitle: _("Mark mails read once they have been shown for the timeout");
-      }
-
-      Adw.SpinRow mark_read {
-        title: _("Mark Read Timeout");
-
-        [suffix]
-        Label {
-          label: _("sec");
-        }
-
-        adjustment: Adjustment {
-          step-increment: 0.5;
-          page-increment: 1.0;
-          lower: 0.0;
-          upper: 10.0;
-          value: 3.0;
-        };
-
-        digits: 1;
-        climb-rate: 0.1;
+        subtitle: _("Mark mails read once they have been shown for three seconds");
       }
 
       Adw.SwitchRow play_incoming_sound {

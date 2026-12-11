@@ -97,12 +97,7 @@
     <key type="b" name="mark-read-automatically">
         <default>true</default>
         <summary>Mark mails read automatically</summary>
-        <description>If enabled, mails are marked read once they have been shown for the mark read timeout.</description>
-    </key>
-    <key type="d" name="mark-read-timeout">
-        <default>1.0</default>
-        <summary>Mark read timeout</summary>
-        <description>How long it should take until a selected mail is marked read.</description>
+        <description>If enabled, mails are marked read once they have been shown for three seconds.</description>
     </key>
     <key type="b" name="play-incoming-sound">
         <default>false</default>
