@@ -125,7 +125,7 @@ backend_sources = files(
 backend_deps = [
   dependency('gio-unix-2.0'),
   dependency('camel-1.2', version: '>= 3.28'),
-  dependency('evolution-ews'),
+  dependency('evolution-ews', version: '>= 3.63.1'),
   dependency('evolution-microsoft365'),
   dependency('libsoup-3.0'),
   dependency('libedataserver-1.2'),
