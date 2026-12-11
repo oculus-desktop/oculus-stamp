@@ -2,3 +2,10 @@
   padding: 9px 3px;
   border-spacing: 12px;
 }
+
+.navigation-sidebar > row:drop(active) .folder-row,
+.navigation-sidebar > row:drop(active) .folder-row image,
+.navigation-sidebar > row:drop(active) .folder-row inscription,
+.navigation-sidebar > row:drop(active) treeexpander {
+  color: var(--accent-color);
+}

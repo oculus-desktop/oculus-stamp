@@ -738,8 +738,8 @@ on_account_drop (GtkDropTarget *target,
   StampFolderList *self = STAMP_FOLDER_LIST (user_data);
   GListStore *store = G_LIST_STORE (self->list_store);
   StampItem *src_item = g_value_get_object (value);
-  StampFolderRow *row = STAMP_FOLDER_ROW (gtk_event_controller_get_widget (GTK_EVENT_CONTROLLER (target)));
-  GtkListItem *list_item = g_object_get_data (G_OBJECT (row), "list-item");
+  GtkWidget *list_row = gtk_event_controller_get_widget (GTK_EVENT_CONTROLLER (target));
+  GtkListItem *list_item = g_object_get_data (G_OBJECT (list_row), "list-item");
   GtkTreeExpander *expander = GTK_TREE_EXPANDER (gtk_list_item_get_child (list_item));
   StampItem *dest_item = STAMP_ITEM (gtk_tree_expander_get_item (expander));
   guint src_pos;
@@ -777,8 +777,8 @@ on_conversation_drop (GtkDropTarget *target,
 {
   StampFolderList *self = STAMP_FOLDER_LIST (user_data);
   StampConversationItem *conv_item = g_value_get_object (value);
-  StampFolderRow *row = STAMP_FOLDER_ROW (gtk_event_controller_get_widget (GTK_EVENT_CONTROLLER (target)));
-  GtkListItem *list_item = g_object_get_data (G_OBJECT (row), "list-item");
+  GtkWidget *list_row = gtk_event_controller_get_widget (GTK_EVENT_CONTROLLER (target));
+  GtkListItem *list_item = g_object_get_data (G_OBJECT (list_row), "list-item");
   GtkTreeExpander *expander = GTK_TREE_EXPANDER (gtk_list_item_get_child (list_item));
   StampItem *folder_item = STAMP_ITEM (gtk_tree_expander_get_item (expander));
 
@@ -839,6 +839,21 @@ on_drag_begin (GtkDragSource  *source,
 }
 
 static void
+on_expander_parent_changed (GtkWidget  *expander,
+                            GParamSpec *pspec,
+                            gpointer    user_data)
+{
+  GtkWidget *parent = gtk_widget_get_parent (expander);
+  GtkEventController *drop = g_object_get_data (G_OBJECT (expander), "drop-target");
+
+  if (!parent || !drop || g_object_get_data (G_OBJECT (parent), "list-item"))
+    return;
+
+  g_object_set_data (G_OBJECT (parent), "list-item", g_object_get_data (G_OBJECT (expander), "list-item"));
+  gtk_widget_add_controller (parent, g_object_ref (drop));
+}
+
+static void
 on_setup_folder (GtkListItemFactory *factory,
                  GtkListItem        *list_item,
                  gpointer            user_data)
@@ -870,10 +885,11 @@ on_setup_folder (GtkListItemFactory *factory,
   gtk_drop_target_set_gtypes (drop,
                               (GType[2]) { STAMP_TYPE_ITEM, STAMP_TYPE_CONVERSATION_ITEM },
                               2);
-  g_object_set_data (G_OBJECT (row), "list-item", list_item);
+  g_object_set_data_full (G_OBJECT (expander), "drop-target", drop, g_object_unref);
+  g_object_set_data (G_OBJECT (expander), "list-item", list_item);
   g_signal_connect (drop, "accept", G_CALLBACK (on_accept), list_item);
   g_signal_connect (drop, "drop", G_CALLBACK (on_drop), self);
-  gtk_widget_add_controller (row, GTK_EVENT_CONTROLLER (drop));
+  g_signal_connect (expander, "notify::parent", G_CALLBACK (on_expander_parent_changed), NULL);
 }
 
 void
