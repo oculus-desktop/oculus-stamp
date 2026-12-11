@@ -130,7 +130,7 @@ static void
 insert_item (StampFolderList  *self,
              StampAccountItem *item)
 {
-  gchar **saved_order = g_settings_get_strv (STAMP_SETTINGS, STAMP_PREFS_ACCOUNT_ORDER);
+  g_auto (GStrv) saved_order = g_settings_get_strv (STAMP_SETTINGS, STAMP_PREFS_ACCOUNT_ORDER);
   gint pos = -1;
   gint saved_pos = 0;
   const gchar *name = stamp_item_get_name (STAMP_ITEM (item));
@@ -150,7 +150,7 @@ insert_item (StampFolderList  *self,
     guint list_len = g_list_model_get_n_items (G_LIST_MODEL (self->list_store));
 
     for (guint idx = 0; idx < list_len; idx++) {
-      StampItem *cur_item = g_list_model_get_item (G_LIST_MODEL (self->list_store), idx);
+      g_autoptr (StampItem) cur_item = g_list_model_get_item (G_LIST_MODEL (self->list_store), idx);
       const gchar *cur_name;
 
       if (!STAMP_IS_ACCOUNT_ITEM (cur_item))
