@@ -915,7 +915,7 @@ handle_attachment (StampMimeParser *self,
   PARSER_LOG ("filename: %s, content_id %s", att->filename, att->content_id);
 
   disp = camel_mime_part_get_disposition (part);
-  PARSER_LOG ("disposition: %s", disp);
+  PARSER_LOG ("disposition: %s", disp ? disp : "(none)");
   att->is_inline = (disp && g_strcmp0 (disp, "inline") == 0);
 
   if (g_strcmp0 (type_lc, "application") == 0 && g_strcmp0 (sub_lc, "octet-stream") == 0) {
