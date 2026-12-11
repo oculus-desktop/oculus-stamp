@@ -2932,6 +2932,7 @@ stamp_conversation_list_init (StampConversationList *self)
   GMenu *menu;
   GMenu *filter_menu;
   GMenu *sort_menu;
+  GMenu *important_menu = g_menu_new ();
   GSimpleAction *all_mails_action = g_simple_action_new_stateful ("mail-filter", G_VARIANT_TYPE_STRING, g_variant_new_string ("all-mails"));
   GSimpleAction *sort_action = g_simple_action_new_stateful ("mail-sort", G_VARIANT_TYPE_STRING, g_variant_new_string ("newest-first"));
 
@@ -2952,6 +2953,7 @@ stamp_conversation_list_init (StampConversationList *self)
   g_action_map_add_action (G_ACTION_MAP (app), G_ACTION (all_mails_action));
   g_signal_connect_object (sort_action, "activate", G_CALLBACK (on_sort_activate), self, G_CONNECT_DEFAULT);
   g_action_map_add_action (G_ACTION_MAP (actions), G_ACTION (sort_action));
+  g_action_map_add_action (G_ACTION_MAP (actions), g_settings_create_action (STAMP_SETTINGS_MAIL, STAMP_PREFS_MAIL_IMPORTANT_FIRST));
   gtk_widget_insert_action_group (GTK_WIDGET (self), "conversation", G_ACTION_GROUP (actions));
 
   menu = g_menu_new ();
@@ -2969,6 +2971,8 @@ stamp_conversation_list_init (StampConversationList *self)
   g_menu_append_section (menu, _("Sort Order"), G_MENU_MODEL (sort_menu));
   g_menu_append (sort_menu, _("Newest First"), "conversation.mail-sort::newest-first");
   g_menu_append (sort_menu, _("Oldest First"), "conversation.mail-sort::oldest-first");
+  g_menu_append (important_menu, _("Important on Top"), "conversation.important-first");
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (important_menu));
   gtk_menu_button_set_menu_model (GTK_MENU_BUTTON (self->sort_or_filter_button), G_MENU_MODEL (menu));
 
   self->is_pulling = FALSE;

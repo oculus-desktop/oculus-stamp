@@ -38,7 +38,6 @@ struct _StampPreferences {
   AdwSwitchRow *bimi_images;
   AdwSwitchRow *mark_read_automatically;
   AdwSwitchRow *play_incoming_sound;
-  AdwSwitchRow *important_first;
   AdwComboRow *swipe_right_action;
   AdwComboRow *swipe_left_action;
   AdwSwitchRow *vertical_mail_view;
@@ -125,7 +124,6 @@ stamp_preferences_class_init (StampPreferencesClass *klass)
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, bimi_images);
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, mark_read_automatically);
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, play_incoming_sound);
-  gtk_widget_class_bind_template_child (widget_class, StampPreferences, important_first);
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, swipe_right_action);
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, swipe_left_action);
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, vertical_mail_view);
@@ -269,7 +267,6 @@ stamp_preferences_init (StampPreferences *self)
   g_signal_connect_object (self->autostart, "notify::active", G_CALLBACK (on_autostart), self, G_CONNECT_DEFAULT);
   g_signal_connect_object (self->background_notifications, "notify::active", G_CALLBACK (on_background_notifications), self, G_CONNECT_DEFAULT);
   g_settings_bind (STAMP_SETTINGS_MAIL, STAMP_PREFS_MAIL_LOAD_BIMI_IMAGES, self->bimi_images, "active", G_SETTINGS_BIND_DEFAULT);
-  g_settings_bind (STAMP_SETTINGS_MAIL, STAMP_PREFS_MAIL_IMPORTANT_FIRST, self->important_first, "active", G_SETTINGS_BIND_DEFAULT);
   g_settings_bind_with_mapping (STAMP_SETTINGS_MAIL, STAMP_PREFS_MAIL_SWIPE_RIGHT_ACTION, self->swipe_right_action, "selected", G_SETTINGS_BIND_DEFAULT,
                                 swipe_action_get_mapping, swipe_action_set_mapping, NULL, NULL);
   g_settings_bind_with_mapping (STAMP_SETTINGS_MAIL, STAMP_PREFS_MAIL_SWIPE_LEFT_ACTION, self->swipe_left_action, "selected", G_SETTINGS_BIND_DEFAULT,
