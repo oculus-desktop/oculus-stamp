@@ -19,6 +19,7 @@
 
 #include "stamp-session.h"
 
+#include <glib/gi18n.h>
 #include <libebook/libebook.h>
 #include <libedata-book/libedata-book.h>
 #include <nss.h>
@@ -261,7 +262,7 @@ authenticate_sync (CamelSession  *session,
   source = e_source_registry_ref_source (self->registry, uid);
 
   if (!source) {
-    g_set_error (error, CAMEL_SERVICE_ERROR, CAMEL_SERVICE_ERROR_CANT_AUTHENTICATE, ("No data source found for UID '%s'"), uid);
+    g_set_error (error, CAMEL_SERVICE_ERROR, CAMEL_SERVICE_ERROR_CANT_AUTHENTICATE, _("No data source found for UID '%s'"), uid);
     return FALSE;
   }
 
@@ -370,7 +371,7 @@ get_oauth2_access_token_sync (CamelSession  *session,
   source = e_source_registry_ref_source (self->registry, camel_service_get_uid (service));
   if (!source) {
     g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND,
-                 ("Corresponding source for service with UID “%s” not found"),
+                 _("Corresponding source for service with UID “%s” not found"),
                  camel_service_get_uid (service));
 
     return FALSE;
