@@ -269,7 +269,7 @@ static void
 stamp_window_init (StampWindow *self)
 {
   GObject *collection;
-  XdpPortal *portal = xdp_portal_new ();
+  g_autoptr (XdpPortal) portal = xdp_portal_new ();
   g_autoptr (XdpParent) parent_window = xdp_parent_new_gtk (GTK_WINDOW (self));
 
   gtk_widget_init_template (GTK_WIDGET (self));
