@@ -317,6 +317,11 @@ check_bimi (StampPhotoCache *self,
       url = stamp_query_bimi_logo (domain + 1);
     }
 
+    if (url && !stamp_uri_is_safe_remote (url, TRUE)) {
+      g_debug ("%s: Ignoring unsafe BIMI URL %s", G_STRFUNC, url);
+      goto negative;
+    }
+
     if (url) {
       g_autoptr (SoupSession) session = soup_session_new ();
       g_autoptr (SoupMessage) msg = soup_message_new ("GET", url);
@@ -327,6 +332,7 @@ check_bimi (StampPhotoCache *self,
         goto negative;
       }
 
+      soup_message_add_flags (msg, SOUP_MESSAGE_NO_REDIRECT);
       bytes = soup_session_send_and_read (session, msg, cancellable, &error);
       if (error) {
         g_debug ("%s:   Could not load file: %s", G_STRFUNC, error->message);

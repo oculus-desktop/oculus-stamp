@@ -19,6 +19,8 @@
 
 #include "stamp-helper.h"
 
+#include <gio/gio.h>
+
 static gchar *cache_dir = NULL;
 static gchar *data_dir = NULL;
 static GMutex dir_mutex;
@@ -128,4 +130,52 @@ g_strv_append (const gchar * const *strv,
   new_strv[len - 1] = NULL;
 
   return new_strv;
+}
+
+static gboolean
+is_public_address (GInetAddress *addr)
+{
+  return !(g_inet_address_get_is_any (addr) ||
+           g_inet_address_get_is_loopback (addr) ||
+           g_inet_address_get_is_link_local (addr) ||
+           g_inet_address_get_is_site_local (addr) ||
+           g_inet_address_get_is_multicast (addr));
+}
+
+gboolean
+stamp_uri_is_safe_remote (const gchar *uri,
+                          gboolean     resolve)
+{
+  g_autoptr (GUri) parsed = NULL;
+  g_autoptr (GInetAddress) literal = NULL;
+  const gchar *host;
+
+  if (!uri)
+    return FALSE;
+
+  parsed = g_uri_parse (uri, G_URI_FLAGS_PARSE_RELAXED, NULL);
+  if (!parsed || g_strcmp0 (g_uri_get_scheme (parsed), "https") != 0)
+    return FALSE;
+
+  host = g_uri_get_host (parsed);
+  if (!host || !*host || g_ascii_strcasecmp (host, "localhost") == 0 || g_str_has_suffix (host, ".localhost") || g_str_has_suffix (host, ".local"))
+    return FALSE;
+
+  literal = g_inet_address_new_from_string (host);
+  if (literal)
+    return is_public_address (literal);
+
+  if (resolve) {
+    g_autoptr (GResolver) resolver = g_resolver_get_default ();
+    GList *addrs = g_resolver_lookup_by_name (resolver, host, NULL, NULL);
+    gboolean safe = addrs != NULL;
+
+    for (GList *l = addrs; l && safe; l = l->next)
+      safe = is_public_address (l->data);
+
+    g_resolver_free_addresses (addrs);
+    return safe;
+  }
+
+  return TRUE;
 }

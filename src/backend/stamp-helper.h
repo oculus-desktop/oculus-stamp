@@ -40,5 +40,9 @@ gchar **
 g_strv_append (const gchar * const *strv,
                const gchar         *str);
 
+gboolean
+stamp_uri_is_safe_remote (const gchar *uri,
+                          gboolean     resolve);
+
 G_END_DECLS
 
