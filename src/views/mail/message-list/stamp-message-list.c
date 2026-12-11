@@ -74,6 +74,7 @@ struct _StampMessageList {
   gboolean search_found_match;
 
   gboolean mobile_mode;
+  gboolean draft_folder;
 };
 
 G_DEFINE_FINAL_TYPE (StampMessageList, stamp_message_list, ADW_TYPE_BREAKPOINT_BIN);
@@ -233,18 +234,18 @@ on_drag_update (GtkGestureDrag *gesture,
 }
 
 static void
-update_mobile_toolbar (StampMessageList *self,
-                       gint              width)
+update_toolbar_buttons (StampMessageList *self)
 {
-  gboolean narrow = width < 500;
+  gboolean narrow = self->mobile_mode && gtk_widget_get_width (GTK_WIDGET (self)) < 500;
+  gboolean full = !narrow && !self->draft_folder;
 
-  gtk_widget_set_visible (self->reply_btn, !narrow);
-  gtk_widget_set_visible (self->reply_all_btn, !narrow);
-  gtk_widget_set_visible (self->forward_btn, !narrow);
-  gtk_widget_set_visible (self->delete_btn, !narrow);
-  gtk_widget_set_visible (self->spam_btn, !narrow);
-  gtk_widget_set_visible (self->archive_btn, !narrow);
-  gtk_widget_set_visible (self->toolbar, narrow);
+  gtk_widget_set_visible (self->reply_btn, full);
+  gtk_widget_set_visible (self->reply_all_btn, full);
+  gtk_widget_set_visible (self->forward_btn, full);
+  gtk_widget_set_visible (self->spam_btn, full);
+  gtk_widget_set_visible (self->archive_btn, full && self->account && stamp_account_get_mail_archives_folder (self->account) != NULL);
+  gtk_widget_set_visible (self->delete_btn, !narrow || self->draft_folder);
+  gtk_widget_set_visible (self->toolbar, narrow && !self->draft_folder);
 }
 
 static void
@@ -258,7 +259,7 @@ stamp_message_list_size_allocate (GtkWidget *widget,
   GTK_WIDGET_CLASS (stamp_message_list_parent_class)->size_allocate (widget, width, height, baseline);
 
   if (self->mobile_mode)
-    update_mobile_toolbar (self, width);
+    update_toolbar_buttons (self);
 }
 
 gboolean
@@ -273,17 +274,7 @@ stamp_message_list_set_mobile_mode (StampMessageList *self,
 {
   self->mobile_mode = mobile;
 
-  if (mobile) {
-    update_mobile_toolbar (self, gtk_widget_get_width (GTK_WIDGET (self)));
-  } else {
-    gtk_widget_set_visible (self->reply_btn, TRUE);
-    gtk_widget_set_visible (self->reply_all_btn, TRUE);
-    gtk_widget_set_visible (self->forward_btn, TRUE);
-    gtk_widget_set_visible (self->delete_btn, TRUE);
-    gtk_widget_set_visible (self->spam_btn, TRUE);
-    gtk_widget_set_visible (self->archive_btn, TRUE);
-    gtk_widget_set_visible (self->toolbar, FALSE);
-  }
+  update_toolbar_buttons (self);
 }
 
 void
@@ -840,6 +831,8 @@ stamp_message_list_set_conversation (StampMessageList      *self,
   }
 
   gtk_widget_set_visible (self->edit_button, draft_folder);
+  self->draft_folder = draft_folder;
+  update_toolbar_buttons (self);
 
   templates_folder = folder == stamp_account_get_mail_templates_folder (self->account);
   action = g_action_map_lookup_action (G_ACTION_MAP (action_group), "use-template");
