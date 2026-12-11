@@ -290,7 +290,9 @@ stamp_prefs_init (gpointer user_data)
                                                 "enable-javascript", TRUE,
                                                 "enable-javascript-markup", FALSE,
                                                 "enable-media-stream", FALSE,
+#ifndef NDEBUG
                                                 "enable-write-console-messages-to-stdout", TRUE,
+#endif
                                                 NULL);
 
   web_context = webkit_web_context_get_default ();
