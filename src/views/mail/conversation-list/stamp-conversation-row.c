@@ -38,6 +38,7 @@ typedef enum {
 
 #define SWIPE_DISTANCE 96
 #define SWIPE_THRESHOLD 90
+#define SWIPE_GAP 6
 
 struct _StampConversationRow {
   GtkBox parent_instance;
@@ -119,8 +120,8 @@ set_swipe_offset (gdouble  offset,
   gboolean right_ready = offset < -SWIPE_THRESHOLD;
 
   self->swipe_offset = offset;
-  gtk_widget_set_margin_start (GTK_WIDGET (self->row), offset);
-  gtk_widget_set_margin_end (GTK_WIDGET (self->row), -offset);
+  gtk_widget_set_margin_start (GTK_WIDGET (self->row), offset + (offset > 0 ? SWIPE_GAP : 0));
+  gtk_widget_set_margin_end (GTK_WIDGET (self->row), -offset + (offset < 0 ? SWIPE_GAP : 0));
 
   gtk_widget_set_size_request (left, MAX (1, (gint)offset), -1);
   gtk_widget_set_size_request (right, MAX (1, (gint) - offset), -1);
