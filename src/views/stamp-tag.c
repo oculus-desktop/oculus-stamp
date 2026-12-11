@@ -105,6 +105,60 @@ stamp_tag_set_property (GObject      *object,
 }
 
 static void
+ensure_popover (StampTag *self)
+{
+  g_autoptr (GMenu) menu = g_menu_new ();
+  g_autoptr (GMenu) section = g_menu_new ();
+  g_autoptr (GMenu) contact_section = g_menu_new ();
+  g_autoptr (GMenuItem) contact_item = g_menu_item_new (NULL, NULL);
+  GtkWidget *box;
+  GtkWidget *text_box;
+
+  if (self->popover)
+    return;
+
+  g_menu_item_set_attribute (contact_item, "custom", "s", "contact");
+  g_menu_append_item (contact_section, contact_item);
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (contact_section));
+
+  g_menu_append (section, _("New Message"), "tag.compose");
+  g_menu_append (section, _("Copy Address"), "tag.copy");
+  g_menu_append (section, _("Search Address"), "tag.search");
+  g_menu_append (section, _("Show Contact"), "tag.show-contact");
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (section));
+
+  self->popover = GTK_POPOVER_MENU (gtk_popover_menu_new_from_model (G_MENU_MODEL (menu)));
+  gtk_popover_set_has_arrow (GTK_POPOVER (self->popover), FALSE);
+
+  box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+  gtk_widget_set_margin_start (box, 6);
+  gtk_widget_set_margin_end (box, 6);
+
+  self->popover_avatar = ADW_AVATAR (adw_avatar_new (48, NULL, TRUE));
+  gtk_box_append (GTK_BOX (box), GTK_WIDGET (self->popover_avatar));
+
+  text_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
+  gtk_widget_set_vexpand (text_box, TRUE);
+  gtk_box_append (GTK_BOX (box), text_box);
+
+  self->popover_name = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_use_markup (self->popover_name, TRUE);
+  gtk_widget_set_halign (GTK_WIDGET (self->popover_name), GTK_ALIGN_START);
+  gtk_widget_set_valign (GTK_WIDGET (self->popover_name), GTK_ALIGN_END);
+  gtk_widget_set_vexpand (GTK_WIDGET (self->popover_name), TRUE);
+  gtk_box_append (GTK_BOX (text_box), GTK_WIDGET (self->popover_name));
+
+  self->popover_email = GTK_LABEL (gtk_label_new (self->mail));
+  gtk_widget_set_halign (GTK_WIDGET (self->popover_email), GTK_ALIGN_START);
+  gtk_widget_set_valign (GTK_WIDGET (self->popover_email), GTK_ALIGN_START);
+  gtk_widget_set_vexpand (GTK_WIDGET (self->popover_email), TRUE);
+  gtk_box_append (GTK_BOX (text_box), GTK_WIDGET (self->popover_email));
+
+  gtk_popover_menu_add_child (self->popover, box, "contact");
+  gtk_widget_set_parent (GTK_WIDGET (self->popover), GTK_WIDGET (self));
+}
+
+static void
 on_released (GtkGesture *gesture,
              gint        n_press,
              gdouble     x,
@@ -115,6 +169,8 @@ on_released (GtkGesture *gesture,
   const gchar *label = gtk_label_get_text (self->label);
   g_autofree char *stripped = stamp_strip_department (label);
   g_autofree char *tmp = g_markup_printf_escaped ("<b>%s</b>", label);
+
+  ensure_popover (self);
 
   gtk_label_set_markup (self->popover_name, tmp);
   adw_avatar_set_text (self->popover_avatar, stripped);
@@ -222,8 +278,6 @@ stamp_tag_init (StampTag *self)
 
   self->cancellable = g_cancellable_new ();
 
-  gtk_widget_set_parent (GTK_WIDGET (self->popover), GTK_WIDGET (self));
-
   self->drag_source = gtk_drag_source_new ();
   gtk_drag_source_set_actions (self->drag_source, GDK_ACTION_MOVE);
   g_signal_connect (self->drag_source, "prepare", G_CALLBACK (on_drag_prepare), self);
@@ -254,6 +308,8 @@ stamp_tag_dispose (GObject *object)
   g_clear_pointer (&self->mail, g_free);
   g_clear_object (&self->account);
 
+  g_clear_pointer ((GtkWidget **)&self->popover, gtk_widget_unparent);
+
   gtk_widget_dispose_template (GTK_WIDGET (self), STAMP_TYPE_TAG);
 
   G_OBJECT_CLASS (stamp_tag_parent_class)->dispose (object);
@@ -273,10 +329,6 @@ stamp_tag_class_init (StampTagClass *klass)
 
   gtk_widget_class_bind_template_child (widget_class, StampTag, label);
   gtk_widget_class_bind_template_child (widget_class, StampTag, button);
-  gtk_widget_class_bind_template_child (widget_class, StampTag, popover);
-  gtk_widget_class_bind_template_child (widget_class, StampTag, popover_avatar);
-  gtk_widget_class_bind_template_child (widget_class, StampTag, popover_name);
-  gtk_widget_class_bind_template_child (widget_class, StampTag, popover_email);
 
   gtk_widget_class_bind_template_callback (widget_class, on_button_clicked);
   gtk_widget_class_bind_template_callback (widget_class, on_released);
@@ -315,7 +367,9 @@ stamp_tag_set_mail (StampTag    *self,
 {
   g_set_str (&self->mail, mail);
 
-  gtk_label_set_text (self->popover_email, mail);
+  if (self->popover_email)
+    gtk_label_set_text (self->popover_email, mail);
+
   gtk_widget_set_tooltip_text (GTK_WIDGET (self), mail);
 }
 

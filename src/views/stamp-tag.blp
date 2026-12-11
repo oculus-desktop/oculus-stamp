@@ -1,5 +1,4 @@
 using Gtk 4.0;
-using Adw 1;
 
 template $StampTag: Box {
   Label label {
@@ -27,72 +26,5 @@ template $StampTag: Box {
 
   GestureClick {
     released => $on_released();
-  }
-}
-
-menu menu {
-  section {
-    item {
-      custom: "contact";
-    }
-  }
-
-  section {
-    item {
-      label: _("New Message");
-      action: "tag.compose";
-    }
-
-    item {
-      label: _("Copy Address");
-      action: "tag.copy";
-    }
-
-    item {
-      label: _("Search Address");
-      action: "tag.search";
-    }
-
-    item {
-      label: _("Show Contact");
-      action: "tag.show-contact";
-    }
-  }
-}
-
-PopoverMenu popover {
-  menu-model: menu;
-  has-arrow: false;
-
-  [contact]
-  Box {
-    orientation: horizontal;
-    spacing: 12;
-    margin-start: 6;
-    margin-end: 6;
-
-    Adw.Avatar popover_avatar {
-      size: 48;
-      show-initials: true;
-    }
-
-    Box {
-      spacing: 2;
-      orientation: vertical;
-      vexpand: true;
-
-      Label popover_name {
-        halign: start;
-        use-markup: true;
-        valign: end;
-        vexpand: true;
-      }
-
-      Label popover_email {
-        halign: start;
-        valign: start;
-        vexpand: true;
-      }
-    }
   }
 }
