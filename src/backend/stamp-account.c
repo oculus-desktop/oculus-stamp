@@ -1504,7 +1504,7 @@ stamp_account_init_async (StampAccount        *self,
     g_task_return_boolean (task, TRUE);
     return;
   }
-  g_debug ("%s: %d pending", G_STRFUNC, pending);
+  g_debug ("%s: %u pending", G_STRFUNC, pending);
 
   ctx = g_new0 (InitContext, 1);
   ctx->account = self;
