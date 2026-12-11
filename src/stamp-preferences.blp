@@ -61,6 +61,22 @@ template $StampPreferences: Adw.PreferencesDialog {
         title: _("Play Incoming Sound");
         subtitle: _("Audio notification for new incoming mails");
       }
+
+      Adw.ActionRow {
+        title: _("Manage Signatures");
+        subtitle: _("Create and edit your email signatures");
+        activatable: true;
+        activated => $on_signatures_activated();
+
+        [suffix]
+        Image {
+          icon-name: "go-next-symbolic";
+
+          accessibility {
+            label: _("Go Next");
+          }
+        }
+      }
     }
 
     Adw.PreferencesGroup {
@@ -83,26 +99,6 @@ template $StampPreferences: Adw.PreferencesDialog {
       Adw.SwitchRow vertical_mail_view {
         title: _("Vertical Mail View");
         subtitle: _("Show the message below the mail list in desktop mode");
-      }
-    }
-
-    Adw.PreferencesGroup {
-      title: _("Signatures");
-
-      Adw.ActionRow {
-        title: _("Manage Signatures");
-        subtitle: _("Create and edit your email signatures");
-        activatable: true;
-        activated => $on_signatures_activated();
-
-        [suffix]
-        Image {
-          icon-name: "go-next-symbolic";
-
-          accessibility {
-            label: _("Go Next");
-          }
-        }
       }
     }
 
