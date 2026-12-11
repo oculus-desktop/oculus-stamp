@@ -29,28 +29,32 @@ template $StampCalendarView: Adw.BreakpointBin {
       [top]
       $StampHeaderBar {}
 
-      content: Box {
-        orientation: vertical;
+      content: ScrolledWindow {
+        hscrollbar-policy: never;
 
-        ScrolledWindow scrolled_window {
-          hscrollbar-policy: never;
-          vexpand: true;
+        child: Box {
+          orientation: vertical;
 
-          child: $StampCalendarList calendar_list {};
-        }
+          ScrolledWindow scrolled_window {
+            hscrollbar-policy: never;
+            vexpand: true;
 
-        Separator {}
+            child: $StampCalendarList calendar_list {};
+          }
 
-        $GcalDateChooser date_chooser {
-          vexpand: false;
-          split-month-year: false;
-          show-week-numbers: false;
-          active-date: bind template.active-date bidirectional;
+          Separator {}
 
-          styles [
-            "sidebar-month-calendar",
-          ]
-        }
+          $GcalDateChooser date_chooser {
+            vexpand: false;
+            split-month-year: false;
+            show-week-numbers: false;
+            active-date: bind template.active-date bidirectional;
+
+            styles [
+              "sidebar-month-calendar",
+            ]
+          }
+        };
       };
     }
 
@@ -118,9 +122,13 @@ template $StampCalendarView: Adw.BreakpointBin {
         }
       }
 
-      $GcalAgendaView agenda {
-        event-activated => $event_activated(template) not-swapped;
-        active-date: bind template.active-date bidirectional;
+      ScrolledWindow {
+        hscrollbar-policy: never;
+
+        $GcalAgendaView agenda {
+          event-activated => $event_activated(template) not-swapped;
+          active-date: bind template.active-date bidirectional;
+        }
       }
     }
 
