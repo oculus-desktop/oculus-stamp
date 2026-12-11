@@ -707,7 +707,7 @@ static void
 set_num_messages (StampConversationRow *self,
                   gulong                num)
 {
-  g_autofree char *tmp = g_strdup_printf ("%ld", num);
+  g_autofree char *tmp = g_strdup_printf ("%lu", num);
 
   g_autofree char *tooltip = g_strdup_printf (ngettext ("%lu message in this conversation",
                                                         "%lu messages in this conversation", num), num);
