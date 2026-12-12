@@ -37,7 +37,7 @@ on_size_prepared (GdkPixbufLoader *loader,
                   gpointer         user_data)
 {
   if (width > AVATAR_MAX_SIZE || height > AVATAR_MAX_SIZE) {
-    gdouble scale = AVATAR_MAX_SIZE / MAX (width, height);
+    gdouble scale = (gdouble)AVATAR_MAX_SIZE / MAX (width, height);
 
     gdk_pixbuf_loader_set_size (loader, MAX (1, width * scale), MAX (1, (height * scale)));
   }
