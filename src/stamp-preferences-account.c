@@ -37,8 +37,7 @@ struct _StampPreferencesAccount {
   AdwWindowTitle *window_title;
   AdwPreferencesPage *page;
   AdwComboRow *default_signature;
-  GtkFlowBox *badge_color_box;
-  GtkButton *reset_badge_color_button;
+  AdwComboRow *badge_color_row;
   gboolean updating_badge_colors;
   AdwPreferencesGroup *alias_group;
   AdwComboRow *notification_mode;
@@ -368,124 +367,85 @@ static const struct {
 };
 
 static void
-reload_badge_color_toggles (StampPreferencesAccount *self)
+on_badge_color_selected (StampPreferencesAccount *self)
 {
-  g_autofree gchar *current_color = stamp_account_get_badge_color (self->account);
-  gboolean is_auto = (!current_color || !*current_color || g_strcmp0 (current_color, "auto") == 0);
-  GtkWidget *child;
-
-  self->updating_badge_colors = TRUE;
-
-  gtk_widget_set_sensitive (GTK_WIDGET (self->reset_badge_color_button), !is_auto);
-
-  for (child = gtk_widget_get_first_child (GTK_WIDGET (self->badge_color_box));
-       child;
-       child = gtk_widget_get_next_sibling (child)) {
-    GtkWidget *button = gtk_flow_box_child_get_child (GTK_FLOW_BOX_CHILD (child));
-    const gchar *color_name = g_object_get_data (G_OBJECT (button), "color-class");
-    gboolean active = (!is_auto && g_strcmp0 (current_color, color_name) == 0);
-
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (button), active);
-  }
-
-  self->updating_badge_colors = FALSE;
-}
-
-static void
-on_badge_color_toggled (StampPreferencesAccount *self,
-                        GtkToggleButton         *toggle)
-{
-  GtkWidget *child;
+  guint selected = adw_combo_row_get_selected (self->badge_color_row);
 
   if (self->updating_badge_colors)
     return;
 
-  if (gtk_toggle_button_get_active (toggle)) {
-    const gchar *color_name = g_object_get_data (G_OBJECT (toggle), "color-class");
-
-    self->updating_badge_colors = TRUE;
-    for (child = gtk_widget_get_first_child (GTK_WIDGET (self->badge_color_box));
-         child;
-         child = gtk_widget_get_next_sibling (child)) {
-      GtkWidget *button = gtk_flow_box_child_get_child (GTK_FLOW_BOX_CHILD (child));
-      if (button != GTK_WIDGET (toggle))
-        gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (button), FALSE);
-    }
-    self->updating_badge_colors = FALSE;
-
-    gtk_widget_set_sensitive (GTK_WIDGET (self->reset_badge_color_button), TRUE);
-    stamp_account_set_badge_color (self->account, color_name);
-  } else {
-    gboolean any_active = FALSE;
-    for (child = gtk_widget_get_first_child (GTK_WIDGET (self->badge_color_box));
-         child;
-         child = gtk_widget_get_next_sibling (child)) {
-      GtkWidget *button = gtk_flow_box_child_get_child (GTK_FLOW_BOX_CHILD (child));
-      if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (button))) {
-        any_active = TRUE;
-        break;
-      }
-    }
-
-    if (!any_active) {
-      gtk_widget_set_sensitive (GTK_WIDGET (self->reset_badge_color_button), FALSE);
-      stamp_account_set_badge_color (self->account, "auto");
-    }
-  }
+  stamp_account_set_badge_color (self->account,
+                                 selected > 0 ? ACCOUNT_COLORS[selected - 1].name : "auto");
 }
 
 static void
-on_reset_badge_color_clicked (StampPreferencesAccount *self)
+on_badge_color_item_setup (GtkSignalListItemFactory *factory,
+                           GtkListItem              *item)
 {
-  GtkWidget *child;
+  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+  GtkWidget *swatch = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
+  GtkWidget *label = gtk_label_new (NULL);
 
-  self->updating_badge_colors = TRUE;
-  for (child = gtk_widget_get_first_child (GTK_WIDGET (self->badge_color_box));
-       child;
-       child = gtk_widget_get_next_sibling (child)) {
-    GtkWidget *button = gtk_flow_box_child_get_child (GTK_FLOW_BOX_CHILD (child));
-    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (button), FALSE);
+  gtk_widget_set_valign (swatch, GTK_ALIGN_CENTER);
+  gtk_widget_add_css_class (swatch, "badge-color-swatch");
+  gtk_label_set_xalign (GTK_LABEL (label), 0);
+  gtk_box_append (GTK_BOX (box), swatch);
+  gtk_box_append (GTK_BOX (box), label);
+  gtk_list_item_set_child (item, box);
+}
+
+static void
+on_badge_color_item_bind (GtkSignalListItemFactory *factory,
+                          GtkListItem              *item)
+{
+  GtkWidget *box = gtk_list_item_get_child (item);
+  GtkWidget *swatch = gtk_widget_get_first_child (box);
+  GtkWidget *label = gtk_widget_get_last_child (box);
+  GtkStringObject *object = gtk_list_item_get_item (item);
+  const gchar *title = object ? gtk_string_object_get_string (object) : NULL;
+  const gchar *color = NULL;
+  guint i;
+
+  for (i = 0; i < NUMBER_OF_COLORS; i++) {
+    gtk_widget_remove_css_class (swatch, ACCOUNT_COLORS[i].name);
+    if (g_strcmp0 (title, _(ACCOUNT_COLORS[i].title)) == 0)
+      color = ACCOUNT_COLORS[i].name;
   }
-  self->updating_badge_colors = FALSE;
 
-  gtk_widget_set_sensitive (GTK_WIDGET (self->reset_badge_color_button), FALSE);
-  stamp_account_set_badge_color (self->account, "auto");
+  gtk_widget_set_visible (swatch, color != NULL);
+  if (color)
+    gtk_widget_add_css_class (swatch, color);
+  gtk_label_set_label (GTK_LABEL (label), title);
 }
 
 static void
 setup_badge_color (StampPreferencesAccount *self)
 {
+  g_autoptr (GtkStringList) model = gtk_string_list_new (NULL);
+  g_autoptr (GtkListItemFactory) factory = gtk_signal_list_item_factory_new ();
+  g_autofree gchar *current_color = stamp_account_get_badge_color (self->account);
+  guint selected = 0;
   guint i;
 
-  gtk_flow_box_remove_all (self->badge_color_box);
-
+  gtk_string_list_append (model, _("Automatic"));
   for (i = 0; i < NUMBER_OF_COLORS; i++) {
-    GtkWidget *button = gtk_toggle_button_new ();
-    GtkWidget *flow_child;
-
-    gtk_widget_set_tooltip_text (button, _(ACCOUNT_COLORS[i].title));
-    gtk_widget_add_css_class (button, "accent-button");
-    gtk_widget_add_css_class (button, ACCOUNT_COLORS[i].name);
-
-    g_object_set_data (G_OBJECT (button), "color-class", (gpointer)ACCOUNT_COLORS[i].name);
-
-    g_signal_connect_object (button, "toggled",
-                             G_CALLBACK (on_badge_color_toggled), self,
-                             G_CONNECT_SWAPPED);
-
-    gtk_flow_box_append (self->badge_color_box, button);
-
-    flow_child = gtk_widget_get_parent (button);
-    if (flow_child && GTK_IS_FLOW_BOX_CHILD (flow_child))
-      gtk_widget_set_focusable (flow_child, FALSE);
+    gtk_string_list_append (model, _(ACCOUNT_COLORS[i].title));
+    if (g_strcmp0 (current_color, ACCOUNT_COLORS[i].name) == 0)
+      selected = i + 1;
   }
 
-  g_signal_handlers_disconnect_by_func (self->reset_badge_color_button, on_reset_badge_color_clicked, self);
-  g_signal_connect_object (self->reset_badge_color_button, "clicked",
-                           G_CALLBACK (on_reset_badge_color_clicked), self,
-                           G_CONNECT_SWAPPED);
+  g_signal_connect (factory, "setup", G_CALLBACK (on_badge_color_item_setup), NULL);
+  g_signal_connect (factory, "bind", G_CALLBACK (on_badge_color_item_bind), NULL);
 
-  reload_badge_color_toggles (self);
+  self->updating_badge_colors = TRUE;
+  adw_combo_row_set_model (self->badge_color_row, G_LIST_MODEL (model));
+  adw_combo_row_set_factory (self->badge_color_row, factory);
+  adw_combo_row_set_selected (self->badge_color_row, selected);
+  self->updating_badge_colors = FALSE;
+
+  g_signal_connect_object (self->badge_color_row, "notify::selected",
+                           G_CALLBACK (on_badge_color_selected), self,
+                           G_CONNECT_SWAPPED);
 }
 
 static void
@@ -834,8 +794,7 @@ stamp_preferences_account_class_init (StampPreferencesAccountClass *klass)
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, window_title);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, page);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, default_signature);
-  gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, badge_color_box);
-  gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, reset_badge_color_button);
+  gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, badge_color_row);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, alias_group);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, add_alias);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, notification_mode);

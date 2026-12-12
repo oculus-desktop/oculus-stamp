@@ -133,22 +133,38 @@
   filter: brightness(1.15);
 }
 
-.accent-button.color1  { --accent-bg-color: #337fdc; }
-.accent-button.color2  { --accent-bg-color: #0f9ac8; }
-.accent-button.color3  { --accent-bg-color: #29ae74; }
-.accent-button.color4  { --accent-bg-color: #6ab85b; }
-.accent-button.color5  { --accent-bg-color: #d29d09; }
-.accent-button.color6  { --accent-bg-color: #d68400; }
-.accent-button.color7  { --accent-bg-color: #ed5b00; }
-.accent-button.color8  { --accent-bg-color: #e62d42; }
-.accent-button.color9  { --accent-bg-color: #e33b6a; }
-.accent-button.color10 { --accent-bg-color: #9945b5; }
-.accent-button.color11 { --accent-bg-color: #7a59ca; }
-.accent-button.color12 { --accent-bg-color: #b08952; }
-.accent-button.color13 { --accent-bg-color: #785336; }
-.accent-button.color14 { --accent-bg-color: #6e6d71; }
+.accent-button.color1,
+.badge-color-swatch.color1 { --accent-bg-color: #337fdc; }
+.accent-button.color2,
+.badge-color-swatch.color2 { --accent-bg-color: #0f9ac8; }
+.accent-button.color3,
+.badge-color-swatch.color3 { --accent-bg-color: #29ae74; }
+.accent-button.color4,
+.badge-color-swatch.color4 { --accent-bg-color: #6ab85b; }
+.accent-button.color5,
+.badge-color-swatch.color5 { --accent-bg-color: #d29d09; }
+.accent-button.color6,
+.badge-color-swatch.color6 { --accent-bg-color: #d68400; }
+.accent-button.color7,
+.badge-color-swatch.color7 { --accent-bg-color: #ed5b00; }
+.accent-button.color8,
+.badge-color-swatch.color8 { --accent-bg-color: #e62d42; }
+.accent-button.color9,
+.badge-color-swatch.color9 { --accent-bg-color: #e33b6a; }
+.accent-button.color10,
+.badge-color-swatch.color10 { --accent-bg-color: #9945b5; }
+.accent-button.color11,
+.badge-color-swatch.color11 { --accent-bg-color: #7a59ca; }
+.accent-button.color12,
+.badge-color-swatch.color12 { --accent-bg-color: #b08952; }
+.accent-button.color13,
+.badge-color-swatch.color13 { --accent-bg-color: #785336; }
+.accent-button.color14,
+.badge-color-swatch.color14 { --accent-bg-color: #6e6d71; }
 
-flowbox.badge-color-box flowboxchild {
-  padding: 0;
-  background: none;
+.badge-color-swatch {
+  background: var(--accent-bg-color);
+  border-radius: 9999px;
+  min-width: 16px;
+  min-height: 16px;
 }
