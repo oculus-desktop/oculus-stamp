@@ -27,3 +27,7 @@
 .contact-completion-popover listview > row:selected:active {
   background-color: alpha(currentColor, .19);
 }
+
+.contact-completion:drop(active) {
+  border-radius: 12px;
+}

@@ -795,6 +795,7 @@ stamp_contact_completion_init (StampContactCompletion *self)
   drop_target = gtk_drop_target_new (STAMP_TYPE_TAG, GDK_ACTION_MOVE);
   g_signal_connect (drop_target, "drop", G_CALLBACK (on_tag_drop), self);
   gtk_widget_add_controller (GTK_WIDGET (self), GTK_EVENT_CONTROLLER (drop_target));
+  gtk_widget_add_css_class (GTK_WIDGET (self), "contact-completion");
 
   self->store = g_list_store_new (E_TYPE_CONTACT);
 
