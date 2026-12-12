@@ -329,6 +329,13 @@ menu menu_model {
 
   section {
     item {
+      label: _("Move to Trash");
+      action: "message-list-item.trash";
+    }
+  }
+
+  section {
+    item {
       label: _("Mark Read");
       action: "message-list-item.mark-read";
       hidden-when: "action-disabled";

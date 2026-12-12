@@ -32,6 +32,7 @@
 
 #include "stamp-attachment-button.h"
 #include "stamp-calendar-autocleanups.h"
+#include "stamp-mail-move.h"
 #include "stamp-meeting-details.h"
 #include "stamp-meeting-response.h"
 #include "stamp-message-header.h"
@@ -1305,6 +1306,71 @@ on_mark_unflag_activate (GSimpleAction *action,
 }
 
 static void
+on_trash_transfer (GObject      *source,
+                   GAsyncResult *res,
+                   gpointer      user_data)
+{
+  CamelFolder *folder = CAMEL_FOLDER (source);
+  g_autoptr (GError) error = NULL;
+
+  if (!camel_folder_transfer_messages_to_finish (folder, res, NULL, &error)) {
+    g_warning ("%s: Could not move message: %s", G_STRFUNC, error->message);
+    return;
+  }
+
+  if (!camel_folder_synchronize_sync (folder, FALSE, NULL, &error))
+    g_warning ("%s: Could not synchronize folder: %s", G_STRFUNC, error->message);
+}
+
+static void
+on_trash_activate (GSimpleAction *action,
+                   GVariant      *parameter,
+                   gpointer       user_data)
+{
+  StampMessageListItem *self = STAMP_MESSAGE_LIST_ITEM (user_data);
+  g_autoptr (CamelFolderSummary) summary = NULL;
+  g_autoptr (GPtrArray) uids = g_ptr_array_new_with_free_func (g_free);
+  CamelFolder *folder;
+  GtkWidget *sibling;
+  gboolean has_others = FALSE;
+
+  g_object_get (G_OBJECT (self->message_info), "summary", &summary, NULL);
+  folder = summary ? camel_folder_summary_get_folder (summary) : NULL;
+  if (!folder)
+    return;
+
+  for (sibling = gtk_widget_get_first_child (gtk_widget_get_parent (GTK_WIDGET (self))); sibling; sibling = gtk_widget_get_next_sibling (sibling)) {
+    if (sibling != GTK_WIDGET (self) && STAMP_IS_MESSAGE_LIST_ITEM (sibling) && gtk_widget_get_visible (sibling)) {
+      has_others = TRUE;
+      break;
+    }
+  }
+
+  if (!has_others) {
+    gtk_widget_activate_action (GTK_WIDGET (self), "mail.trash", NULL);
+    return;
+  }
+
+  g_ptr_array_add (uids, g_strdup (camel_message_info_get_uid (self->message_info)));
+
+  if (camel_folder_get_flags (folder) & (CAMEL_FOLDER_IS_TRASH | CAMEL_FOLDER_IS_JUNK)) {
+    stamp_move_expunge_uids (folder, uids);
+  } else {
+    CamelFolder *trash = stamp_account_get_mail_trash_folder (self->account);
+
+    if (!trash) {
+      g_warning ("%s: No trash folder", G_STRFUNC);
+      return;
+    }
+
+    camel_folder_set_message_flags (folder, g_ptr_array_index (uids, 0), CAMEL_MESSAGE_SEEN, CAMEL_MESSAGE_SEEN);
+    camel_folder_transfer_messages_to (folder, uids, trash, TRUE, G_PRIORITY_DEFAULT, NULL, on_trash_transfer, NULL);
+  }
+
+  gtk_widget_set_visible (GTK_WIDGET (self), FALSE);
+}
+
+static void
 on_print (GSimpleAction *action,
           GVariant      *parameter,
           gpointer       user_data)
@@ -1531,6 +1597,7 @@ static const GActionEntry actions[] = {
   { "mark-unread", on_mark_unread_activate},
   { "mark-flag", on_mark_flag_activate},
   { "mark-unflag", on_mark_unflag_activate},
+  { "trash", on_trash_activate},
   { "unsubscribe", on_unsubscribe_activate},
   { "print", on_print},
   { "view-source", on_view_source_activate},
