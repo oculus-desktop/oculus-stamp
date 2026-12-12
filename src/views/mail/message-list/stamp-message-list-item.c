@@ -396,10 +396,18 @@ open_message (StampMessageListItem *self,
       address++;
   }
 
-  if (address && *address) {
+  if (address && *address && !camel_message_info_get_user_flag (self->message_info, "receipt-handled")) {
+    g_autoptr (CamelInternetAddress) parsed = camel_internet_address_new ();
+    const gchar *email = NULL;
+
+    if (camel_address_decode (CAMEL_ADDRESS (parsed), address) > 0 && camel_internet_address_get (parsed, 0, NULL, &email) && email && *email) {
+      g_set_str (&self->disposition_notification_to, email);
+    }
+  }
+
+  if (self->disposition_notification_to) {
     g_autofree char *tmp = NULL;
 
-    self->disposition_notification_to = g_strdup (address);
     tmp = g_strdup_printf (_("Sender %s wants a read receipt"), self->disposition_notification_to);
     adw_banner_set_title (ADW_BANNER (self->disposition_banner), tmp);
 
@@ -1112,10 +1120,8 @@ stamp_message_list_item_dispose (GObject *object)
 }
 
 static void
-on_send_disposition (AdwBanner *banner,
-                     gpointer   user_data)
+send_disposition (StampMessageListItem *self)
 {
-  StampMessageListItem *self = STAMP_MESSAGE_LIST_ITEM (user_data);
   g_autoptr (CamelMimeMessage) message = NULL;
   g_autoptr (CamelDataWrapper) body = NULL;
   g_autoptr (CamelInternetAddress) recipient = NULL;
@@ -1163,10 +1169,53 @@ on_send_disposition (AdwBanner *banner,
   camel_internet_address_add (recipient, NULL, self->disposition_notification_to);
   camel_mime_message_set_recipients (message, CAMEL_RECIPIENT_TYPE_TO, recipient);
 
+  camel_message_info_set_user_flag ((CamelMessageInfo *)self->message_info, "receipt-handled", TRUE);
+
   adw_banner_set_revealed (ADW_BANNER (self->disposition_banner), FALSE);
   g_clear_pointer (&self->disposition_notification_to, g_free);
 
   stamp_account_send_mail (self->account, message, stamp_account_get_address (self->account), recipient, FALSE, FALSE, NULL, NULL, NULL);
+}
+
+static void
+on_disposition_response (AdwAlertDialog *dialog,
+                         gchar          *response,
+                         gpointer        user_data)
+{
+  StampMessageListItem *self = STAMP_MESSAGE_LIST_ITEM (user_data);
+
+  if (g_strcmp0 (response, "send") == 0) {
+    send_disposition (self);
+  } else if (g_strcmp0 (response, "ignore") == 0) {
+    camel_message_info_set_user_flag ((CamelMessageInfo *)self->message_info, "receipt-handled", TRUE);
+    adw_banner_set_revealed (ADW_BANNER (self->disposition_banner), FALSE);
+    g_clear_pointer (&self->disposition_notification_to, g_free);
+  }
+}
+
+static void
+on_send_disposition (AdwBanner *banner,
+                     gpointer   user_data)
+{
+  StampMessageListItem *self = STAMP_MESSAGE_LIST_ITEM (user_data);
+  AdwDialog *dialog;
+  g_autofree char *body = NULL;
+
+  if (!self->disposition_notification_to)
+    return;
+
+  body = g_strdup_printf (_("%s asked to be notified when you read this message."), self->disposition_notification_to);
+
+  dialog = adw_alert_dialog_new (_("Send Read Receipt?"), body);
+  adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog), "cancel", _("Decide Later"));
+  adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog), "ignore", _("Don’t Send"));
+  adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog), "send", _("Send"));
+  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "send", ADW_RESPONSE_SUGGESTED);
+  adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "send");
+  adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
+  g_signal_connect (dialog, "response", G_CALLBACK (on_disposition_response), self);
+
+  adw_dialog_present (dialog, GTK_WIDGET (self));
 }
 
 void
