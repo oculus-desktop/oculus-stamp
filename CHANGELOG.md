@@ -1,6 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## 0.6.0
+- First official release of Stamp
+
+## 0.4.0
 
 ### Features
 - Add category support (Jan-Michael Brummer)
