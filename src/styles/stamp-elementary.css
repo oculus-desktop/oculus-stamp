@@ -43,8 +43,6 @@ menubutton > button arrow {
   -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
 }
 
-/* libadwaita marks a tab holding a count with "badge", which elementary draws as a red disc */
-/* The unread count on the Mail tab; Adwaita's stylesheet draws this otherwise */
 /* Adwaita pads list rows and boxed lists itself; the elementary stylesheet leaves that to the app */
 .contact-row {
   padding-left: 12px;
@@ -112,6 +110,32 @@ viewswitcherbar actionbar > revealer > box {
   border: none;
   box-shadow: none;
   background-image: none;
+}
+
+/* libadwaita marks a tab holding a count with "badge", which elementary draws as a red disc */
+viewswitcher indicatorbin.badge {
+  color: inherit;
+  text-shadow: none;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* The unread count on the Mail tab; Adwaita's stylesheet draws this otherwise */
+viewswitcher indicatorbin > indicator {
+  min-width: 1.4em;
+  min-height: 1.4em;
+  border-radius: 999px;
+  background: @accent_color_500;
+  color: white;
+  font-size: 0.8em;
+  font-weight: bold;
+}
+
+viewswitcher indicatorbin > mask,
+viewswitcher indicatorbin > indicator {
+  transform: translate(16px, 0);
 }
 
 /* The composer's address and subject fields */
