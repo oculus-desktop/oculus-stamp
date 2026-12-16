@@ -292,6 +292,13 @@ stamp_time_helpers_utf_friendly_time (time_t   date,
 
   if (format != NULL) {
     str = eel_strdup_strftime (format, &then);
+    /* The formats (and their translations) use U+2236 RATIO, which the elementary font draws badly */
+    if (str != NULL) {
+      GString *plain = g_string_new (str);
+      g_string_replace (plain, "\u2236", ":", 0);
+      g_free (str);
+      str = g_string_free (plain, FALSE);
+    }
   }
 
   if (str == NULL) {

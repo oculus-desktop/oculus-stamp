@@ -298,7 +298,7 @@ add_mail_row (GtkWidget *list_box,
 
   row = adw_action_row_new ();
   adw_preferences_row_set_title_selectable (ADW_PREFERENCES_ROW (row), TRUE);
-  adw_action_row_add_prefix (ADW_ACTION_ROW (row), gtk_image_new_from_icon_name ("mail-unread-symbolic"));
+  adw_action_row_add_prefix (ADW_ACTION_ROW (row), gtk_image_new_from_icon_name ("mail-mailbox-symbolic"));
 
   gtk_widget_set_tooltip_text (mailto_button, url);
   gtk_button_set_child (GTK_BUTTON (mailto_button), gtk_image_new_from_icon_name ("mail-send-symbolic"));

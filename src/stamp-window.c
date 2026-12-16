@@ -315,7 +315,7 @@ stamp_window_constructed (GObject *object)
   calendar_view = stamp_calendar_view_new (stamp_session_get_account_manager (self->session));
   g_object_set (calendar_view, "stack", self->main_view_stack, NULL);
   calendar_page = adw_view_stack_add_titled (self->main_view_stack, calendar_view, "calendar", _("Calendar"));
-  adw_view_stack_page_set_icon_name (calendar_page, "x-office-calendar-symbolic");
+  adw_view_stack_page_set_icon_name (calendar_page, "stamp-tab-calendar");
 #endif
 
   g_signal_connect_object (stamp_session_get_account_manager (self->session), "items-changed", G_CALLBACK (on_accounts_items_changed), self, G_CONNECT_DEFAULT);

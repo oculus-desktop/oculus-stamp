@@ -126,7 +126,7 @@ template $StampWindow: Adw.ApplicationWindow {
         Adw.ViewStackPage mail_stack_page {
           name: "mail";
           title: _("Mail");
-          icon-name: "mail-inbox-symbolic";
+          icon-name: "stamp-tab-mail";
 
           child: $StampMailView mail_view {
             stack: bind main_view_stack;
@@ -136,7 +136,7 @@ template $StampWindow: Adw.ApplicationWindow {
         Adw.ViewStackPage contact_stack_page {
           name: "contacts";
           title: _("Contacts");
-          icon-name: "system-users-symbolic";
+          icon-name: "x-office-address-book";
 
           child: $StampContactView contact_view {
             stack: bind main_view_stack;

@@ -106,3 +106,64 @@ listview > row + row .conversation-row {
 row.shortcut-row {
   padding: 9px 12px;
 }
+
+/* One line between the sidebar and the content: the split view draws it, so the sidebar inside must not */
+.sidebar-pane .sidebar {
+  border: none;
+  box-shadow: none;
+}
+
+/* Selected folders and conversations in the accent colour, as in elementary Mail */
+.sidebar listview > row:selected,
+.secondary-sidebar-pane listview > row:selected {
+  background-color: alpha(@accent_color_500, 0.3);
+  color: @fg_color;
+}
+
+/* Full-colour tab icons, with the unread count beside the Mail icon rather than over it */
+viewswitcher stack image {
+  -gtk-icon-size: 24px;
+}
+
+viewswitcher indicatorbin > mask,
+viewswitcher indicatorbin > indicator {
+  transform: translate(16px, 0);
+}
+
+/* The composer's address and subject fields */
+.composer-field,
+.composer-subject {
+  margin: 6px 12px 6px 0;
+}
+
+.composer-field {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 1px solid alpha(black, 0.3);
+  border-radius: 3px;
+  background-color: @base_color;
+}
+
+.composer-field:focus-within {
+  border-color: @accent_color_500;
+}
+
+.composer-field entry {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+/* Contact details: elementary leaves boxed lists unpadded */
+.contact-details list.content {
+  border: 1px solid @borders;
+  border-radius: 6px;
+}
+
+.contact-details list.content > row {
+  padding: 9px 12px;
+}
+
+.contact-details list.content box.prefixes {
+  margin-right: 12px;
+}

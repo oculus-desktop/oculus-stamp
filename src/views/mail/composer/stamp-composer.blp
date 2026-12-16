@@ -68,6 +68,7 @@ template $StampComposer: Adw.ApplicationWindow {
 
         DropDown from {
           halign: start;
+          valign: center;
           margin-end: 6;
 
           styles [
@@ -109,6 +110,10 @@ template $StampComposer: Adw.ApplicationWindow {
         }
 
         $StampContactCompletion to {
+          styles [
+            "composer-field",
+          ]
+
           accessible-label: _("To");
           valign: center;
 
@@ -163,6 +168,10 @@ template $StampComposer: Adw.ApplicationWindow {
         }
 
         $StampContactCompletion cc {
+          styles [
+            "composer-field",
+          ]
+
           accessible-label: _("Carbon copy");
           visible: bind toggle.active;
 
@@ -199,6 +208,10 @@ template $StampComposer: Adw.ApplicationWindow {
         }
 
         $StampContactCompletion bcc {
+          styles [
+            "composer-field",
+          ]
+
           accessible-label: _("Blind carbon copy");
           visible: bind toggle.active;
 
@@ -241,8 +254,7 @@ template $StampComposer: Adw.ApplicationWindow {
           }
 
           styles [
-            "flat",
-            "no-focus",
+            "composer-subject",
           ]
 
           layout {

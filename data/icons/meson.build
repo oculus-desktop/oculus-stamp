@@ -22,3 +22,14 @@ foreach size : ['16', '24']
     install_dir: get_option('datadir') / 'icons' / 'hicolor' / size + 'x' + size / 'actions',
   )
 endforeach
+
+# The tab icons: elementary Mail's and Calendar's app icons, private to this app
+foreach name : ['mail', 'calendar']
+  foreach size : ['24', '32']
+    install_data(
+      'elementary-mail' / 'tab-' + name + '-' + size + '.svg',
+      rename: 'stamp-tab-' + name + '.svg',
+      install_dir: get_option('datadir') / 'icons' / 'hicolor' / size + 'x' + size / 'actions',
+    )
+  endforeach
+endforeach
