@@ -1,0 +1,365 @@
+From c078b9670faa6f3b0bc3a492b3df2b2b65128d29 Mon Sep 17 00:00:00 2001
+From: Jan-Michael Brummer <jan-michael.brummer1@volkswagen.de>
+Date: Tue, 3 Nov 2026 15:30:46 +0100
+Subject: [PATCH] Install development files
+
+Provide pkgconfig files for easier development with evolution-ews.
+---
+ CMakeLists.txt                              |  1 +
+ cmake/evolution-ews.pc.in                   | 11 +++++
+ cmake/modules/InstallDevelopmentFiles.cmake | 19 +++++++++
+ src/EWS/common/CMakeLists.txt               | 47 +++++++++++++--------
+ src/EWS/common/e-ews-calendar-utils.h       |  4 +-
+ src/EWS/common/e-ews-camel-common.h         |  4 +-
+ src/EWS/common/e-ews-connection-utils.h     |  2 +-
+ src/EWS/common/e-ews-debug.h                |  2 +-
+ src/EWS/common/e-ews-oof-settings.h         |  4 +-
+ src/EWS/common/e-ews-query-to-restriction.h |  4 +-
+ src/EWS/common/e-source-ews-folder.h        |  2 +-
+ src/EWS/common/ews-errors.h                 |  2 +-
+ src/Microsoft365/common/CMakeLists.txt      | 23 +++++++---
+ src/common/CMakeLists.txt                   | 17 +++++++-
+ 14 files changed, 104 insertions(+), 38 deletions(-)
+ create mode 100644 cmake/evolution-ews.pc.in
+ create mode 100644 cmake/modules/InstallDevelopmentFiles.cmake
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d8d22d04..5f099b85 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -113,6 +113,7 @@ include(CheckTarget)
+ include(DistTargets)
+ include(EvolutionMacros)
+ include(GLibTools)
++include(InstallDevelopmentFiles)
+ include(PkgConfigEx)
+ include(SetupBuildFlags)
+ include(UninstallTarget)
+diff --git a/cmake/evolution-ews.pc.in b/cmake/evolution-ews.pc.in
+new file mode 100644
+index 00000000..e1ae1b4d
+--- /dev/null
++++ b/cmake/evolution-ews.pc.in
+@@ -0,0 +1,11 @@
++prefix=@CMAKE_INSTALL_PREFIX@
++libdir=@LIB_INSTALL_DIR@
++privlibdir=@privsolibdir@
++includedir=@INCLUDE_INSTALL_DIR@/evolution-ews
++
++Name: @PC_LIBRARY@
++Description: @PC_DESCRIPTION@
++Version: @PROJECT_VERSION@
++Requires: @PC_REQUIRES@
++Libs: -L${privlibdir} -l@PC_LIBRARY@@PC_RPATH@
++Cflags: -I${includedir}
+diff --git a/cmake/modules/InstallDevelopmentFiles.cmake b/cmake/modules/InstallDevelopmentFiles.cmake
+new file mode 100644
+index 00000000..9fa14558
+--- /dev/null
++++ b/cmake/modules/InstallDevelopmentFiles.cmake
+@@ -0,0 +1,19 @@
++function(install_development_files _library _description _requires)
++	install(FILES ${ARGN}
++		DESTINATION ${INCLUDE_INSTALL_DIR}/evolution-ews/${_library}
++	)
++
++	set(PC_LIBRARY "${_library}")
++	set(PC_DESCRIPTION "${_description}")
++	set(PC_REQUIRES "${_requires}")
++	set(PC_RPATH "")
++	if(NOT WIN32)
++		set(PC_RPATH " -Wl,-rpath,\${privlibdir}")
++	endif()
++	configure_file(${CMAKE_SOURCE_DIR}/cmake/evolution-ews.pc.in
++		${CMAKE_CURRENT_BINARY_DIR}/${_library}.pc @ONLY
++	)
++	install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${_library}.pc
++		DESTINATION ${LIB_INSTALL_DIR}/pkgconfig
++	)
++endfunction()
+diff --git a/src/EWS/common/CMakeLists.txt b/src/EWS/common/CMakeLists.txt
+index 3fcdcf7a..3f3f9bac 100644
+--- a/src/EWS/common/CMakeLists.txt
++++ b/src/EWS/common/CMakeLists.txt
+@@ -6,48 +6,54 @@ set(DEPENDENCIES
+ 
+ set(SOURCES
+ 	camel-ews-settings.c
+-	camel-ews-settings.h
+ 	camel-sasl-xoauth2-office365.c
+-	camel-sasl-xoauth2-office365.h
+ 	e-ews-calendar-utils.c
+-	e-ews-calendar-utils.h
+ 	e-ews-camel-common.c
+-	e-ews-camel-common.h
+ 	e-ews-connection.c
+-	e-ews-connection.h
+ 	e-ews-connection-utils.c
+-	e-ews-connection-utils.h
+ 	e-ews-debug.c
+-	e-ews-debug.h
+ 	e-ews-folder.c
+-	e-ews-folder.h
+ 	e-ews-item.c
+-	e-ews-item.h
+ 	e-ews-item-change.c
+-	e-ews-item-change.h
+ 	e-ews-notification.c
+-	e-ews-notification.h
+ 	e-ews-oof-settings.c
+ 	e-ews-query-to-restriction.c
+-	e-ews-query-to-restriction.h
+ 	e-ews-request.c
+-	e-ews-request.h
+ 	e-oauth2-service-office365.c
+-	e-oauth2-service-office365.h
+ 	e-soap-request.c
+-	e-soap-request.h
+ 	e-soap-response.c
+-	e-soap-response.h
+ 	e-source-ews-folder.c
+-	e-source-ews-folder.h
+ 	ews-errors.c
+-	ews-errors.h
+ 	${CMAKE_CURRENT_BINARY_DIR}/e-ews-enumtypes.c
++)
++
++set(HEADERS
++	camel-ews-settings.h
++	camel-sasl-xoauth2-office365.h
++	e-ews-calendar-utils.h
++	e-ews-camel-common.h
++	e-ews-connection.h
++	e-ews-connection-utils.h
++	e-ews-debug.h
++	e-ews-enums.h
++	e-ews-folder.h
++	e-ews-item.h
++	e-ews-item-change.h
++	e-ews-notification.h
++	e-ews-oof-settings.h
++	e-ews-query-to-restriction.h
++	e-ews-request.h
++	e-oauth2-service-office365.h
++	e-soap-request.h
++	e-soap-response.h
++	e-source-ews-folder.h
++	ews-errors.h
+ 	${CMAKE_CURRENT_BINARY_DIR}/e-ews-enumtypes.h
+ )
+ 
+ add_library(evolution-ews SHARED
+ 	${SOURCES}
++	${HEADERS}
+ )
+ 
+ add_dependencies(evolution-ews
+@@ -96,3 +102,8 @@ target_link_libraries(evolution-ews
+ install(TARGETS evolution-ews
+ 	DESTINATION ${privsolibdir}
+ )
++
++install_development_files(evolution-ews "Exchange Web Services client library"
++	"evolution-ews-common = ${PROJECT_VERSION} camel-1.2 >= ${PROJECT_VERSION} libebackend-1.2 >= ${PROJECT_VERSION} libecal-2.0 >= ${PROJECT_VERSION} libedata-cal-2.0 >= ${PROJECT_VERSION} libedataserver-1.2 >= ${PROJECT_VERSION} libsoup-3.0 libxml-2.0"
++	${HEADERS}
++)
+diff --git a/src/EWS/common/e-ews-calendar-utils.h b/src/EWS/common/e-ews-calendar-utils.h
+index c3fc933e..9b3c66b4 100644
+--- a/src/EWS/common/e-ews-calendar-utils.h
++++ b/src/EWS/common/e-ews-calendar-utils.h
+@@ -9,8 +9,8 @@
+ #include <time.h>
+ #include <libecal/libecal.h>
+ 
+-#include "common/e-soap-request.h"
+-#include "common/e-ews-item.h"
++#include "e-soap-request.h"
++#include "e-ews-item.h"
+ 
+ G_BEGIN_DECLS
+ 
+diff --git a/src/EWS/common/e-ews-camel-common.h b/src/EWS/common/e-ews-camel-common.h
+index 237ffcd6..29269e53 100644
+--- a/src/EWS/common/e-ews-camel-common.h
++++ b/src/EWS/common/e-ews-camel-common.h
+@@ -8,8 +8,8 @@
+ 
+ #include <camel/camel.h>
+ 
+-#include "common/e-ews-connection.h"
+-#include "common/e-ews-folder.h"
++#include "e-ews-connection.h"
++#include "e-ews-folder.h"
+ 
+ G_BEGIN_DECLS
+ 
+diff --git a/src/EWS/common/e-ews-connection-utils.h b/src/EWS/common/e-ews-connection-utils.h
+index 11c03c08..4ab40e7a 100644
+--- a/src/EWS/common/e-ews-connection-utils.h
++++ b/src/EWS/common/e-ews-connection-utils.h
+@@ -7,7 +7,7 @@
+ #define E_EWS_CONNECTION_UTILS_H
+ 
+ #include <glib.h>
+-#include <common/e-ews-connection.h>
++#include "e-ews-connection.h"
+ 
+ G_BEGIN_DECLS
+ 
+diff --git a/src/EWS/common/e-ews-debug.h b/src/EWS/common/e-ews-debug.h
+index 0ee6c18d..b3299cc0 100644
+--- a/src/EWS/common/e-ews-debug.h
++++ b/src/EWS/common/e-ews-debug.h
+@@ -7,7 +7,7 @@
+ #define E_EWS_DEBUG_H
+ 
+ #include <glib.h>
+-#include <common/e-ews-connection.h>
++#include "e-ews-connection.h"
+ 
+ G_BEGIN_DECLS
+ 
+diff --git a/src/EWS/common/e-ews-oof-settings.h b/src/EWS/common/e-ews-oof-settings.h
+index ea4cce7e..839aefc9 100644
+--- a/src/EWS/common/e-ews-oof-settings.h
++++ b/src/EWS/common/e-ews-oof-settings.h
+@@ -6,7 +6,9 @@
+ #ifndef E_EWS_OOF_SETTINGS_H
+ #define E_EWS_OOF_SETTINGS_H
+ 
+-#include <common/e-ews-enums.h>
++#include <gio/gio.h>
++
++#include "e-ews-enums.h"
+ 
+ /* Standard GObject macros */
+ #define E_TYPE_EWS_OOF_SETTINGS \
+diff --git a/src/EWS/common/e-ews-query-to-restriction.h b/src/EWS/common/e-ews-query-to-restriction.h
+index 53c3f1b7..7f1edb60 100644
+--- a/src/EWS/common/e-ews-query-to-restriction.h
++++ b/src/EWS/common/e-ews-query-to-restriction.h
+@@ -7,8 +7,8 @@
+ #ifndef E_EWS_QUERY_TO_RESTRICTION_H
+ #define E_EWS_QUERY_TO_RESTRICTION_H
+ 
+-#include "common/e-soap-request.h"
+-#include "common/e-ews-folder.h"
++#include "e-soap-request.h"
++#include "e-ews-folder.h"
+ 
+ gboolean	e_ews_query_check_applicable	(const gchar *query,
+ 						 EEwsFolderType type);
+diff --git a/src/EWS/common/e-source-ews-folder.h b/src/EWS/common/e-source-ews-folder.h
+index 2282a596..1afe7e9c 100644
+--- a/src/EWS/common/e-source-ews-folder.h
++++ b/src/EWS/common/e-source-ews-folder.h
+@@ -7,7 +7,7 @@
+ #define E_SOURCE_EWS_FOLDER_H
+ 
+ #include <libedataserver/libedataserver.h>
+-#include "common/e-ews-folder.h"
++#include "e-ews-folder.h"
+ 
+ /* Standard GObject macros */
+ #define E_TYPE_SOURCE_EWS_FOLDER \
+diff --git a/src/EWS/common/ews-errors.h b/src/EWS/common/ews-errors.h
+index dce5cf63..a7c261ee 100644
+--- a/src/EWS/common/ews-errors.h
++++ b/src/EWS/common/ews-errors.h
+@@ -6,7 +6,7 @@
+ #ifndef EWS_ERRORS_H
+ #define EWS_ERRORS_H
+ 
+-#include <common/e-soap-response.h>
++#include "e-soap-response.h"
+ 
+ G_BEGIN_DECLS
+ 
+diff --git a/src/Microsoft365/common/CMakeLists.txt b/src/Microsoft365/common/CMakeLists.txt
+index af238aca..5a40a53a 100644
+--- a/src/Microsoft365/common/CMakeLists.txt
++++ b/src/Microsoft365/common/CMakeLists.txt
+@@ -6,26 +6,30 @@ set(DEPENDENCIES
+ 
+ set(SOURCES
+ 	camel-sasl-xoauth2-microsoft365.c
+-	camel-sasl-xoauth2-microsoft365.h
+ 	camel-m365-settings.c
+-	camel-m365-settings.h
+ 	e-m365-connection.c
++	e-m365-json-utils.c
++	e-m365-tz-utils.c
++	e-oauth2-service-microsoft365.c
++	e-source-m365-folder.c
++	${CMAKE_CURRENT_BINARY_DIR}/e-m365-enumtypes.c
++)
++
++set(HEADERS
++	camel-m365-settings.h
++	camel-sasl-xoauth2-microsoft365.h
+ 	e-m365-connection.h
+ 	e-m365-enums.h
+-	e-m365-json-utils.c
+ 	e-m365-json-utils.h
+-	e-m365-tz-utils.c
+ 	e-m365-tz-utils.h
+-	e-oauth2-service-microsoft365.c
+ 	e-oauth2-service-microsoft365.h
+-	e-source-m365-folder.c
+ 	e-source-m365-folder.h
+-	${CMAKE_CURRENT_BINARY_DIR}/e-m365-enumtypes.c
+ 	${CMAKE_CURRENT_BINARY_DIR}/e-m365-enumtypes.h
+ )
+ 
+ add_library(evolution-microsoft365 SHARED
+ 	${SOURCES}
++	${HEADERS}
+ )
+ 
+ add_dependencies(evolution-microsoft365
+@@ -78,3 +82,8 @@ target_link_libraries(evolution-microsoft365
+ install(TARGETS evolution-microsoft365
+ 	DESTINATION ${privsolibdir}
+ )
++
++install_development_files(evolution-microsoft365 "Microsoft 365 client library"
++	"evolution-ews-common = ${PROJECT_VERSION} camel-1.2 >= ${PROJECT_VERSION} libebackend-1.2 >= ${PROJECT_VERSION} libecal-2.0 >= ${PROJECT_VERSION} libedata-cal-2.0 >= ${PROJECT_VERSION} libedataserver-1.2 >= ${PROJECT_VERSION} libsoup-3.0 json-glib-1.0"
++	${HEADERS}
++)
+diff --git a/src/common/CMakeLists.txt b/src/common/CMakeLists.txt
+index dbe05697..a7f50c66 100644
+--- a/src/common/CMakeLists.txt
++++ b/src/common/CMakeLists.txt
+@@ -1,10 +1,18 @@
+-add_library(evolution-ews-common SHARED
++set(SOURCES
+ 	e-ews-common-utils.c
+-	e-ews-common-utils.h
+ 	e-ms-oapxbc-util.c
++)
++
++set(HEADERS
++	e-ews-common-utils.h
+ 	e-ms-oapxbc-util.h
+ )
+ 
++add_library(evolution-ews-common SHARED
++	${SOURCES}
++	${HEADERS}
++)
++
+ target_compile_options(evolution-ews-common PUBLIC
+ 	${CAMEL_CFLAGS}
+ 	${LIBEDATACAL_CFLAGS}
+@@ -31,3 +39,8 @@ target_link_libraries(evolution-ews-common
+ install(TARGETS evolution-ews-common
+ 	DESTINATION ${privsolibdir}
+ )
++
++install_development_files(evolution-ews-common "Shared utilities for Evolution EWS and Microsoft 365"
++	"camel-1.2 >= ${PROJECT_VERSION} libedata-cal-2.0 >= ${PROJECT_VERSION} libedataserver-1.2 >= ${PROJECT_VERSION} libsoup-3.0"
++	${HEADERS}
++)
+-- 
+2.56.1
+

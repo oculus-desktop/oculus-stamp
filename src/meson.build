@@ -122,10 +122,15 @@ backend_sources = files(
   'backend/stamp-signature-store.c',
 )
 
+if dependency('libical-glib').version().version_compare('< 3.99')
+  add_project_arguments('-include', meson.current_source_dir() / 'compat' / 'stamp-ical3.h', language: 'c')
+endif
+
 backend_deps = [
+  dependency('libical-glib'),
   dependency('gio-unix-2.0'),
   dependency('camel-1.2', version: '>= 3.28'),
-  dependency('evolution-ews', version: '>= 3.63.1'),
+  dependency('evolution-ews', version: '>= 3.62.2'),
   dependency('evolution-microsoft365'),
   dependency('libsoup-3.0'),
   dependency('libedataserver-1.2'),

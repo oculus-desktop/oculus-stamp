@@ -1,0 +1,144 @@
+app-id: com.oculusdesktop.stamp
+runtime: com.oculusdesktop.Platform
+runtime-version: '27.0'
+sdk: com.oculusdesktop.Sdk
+command: stamp
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --socket=pcsc
+  - --device=dri
+  # Accounts and data: the host's Online Accounts and Evolution Data Server
+  - --talk-name=org.gnome.OnlineAccounts
+  - --talk-name=org.gnome.keyring.SystemPrompter
+  - --talk-name=org.gnome.evolution.dataserver.AddressBook10
+  - --talk-name=org.gnome.evolution.dataserver.Calendar8
+  - --talk-name=org.gnome.evolution.dataserver.Sources5
+  - --talk-name=org.gnome.evolution.dataserver.Subprocess.Backend
+  # Signing and encryption: certificates, keys and smart cards
+  - --filesystem=~/.pki/nssdb:rw
+  - --filesystem=~/.cache/evolution:rw
+  - --filesystem=~/.config/evolution:rw
+  - --filesystem=xdg-config/pki:rw
+  - --filesystem=~/.gnupg:rw
+  - --filesystem=xdg-config/gnupg:rw
+  - --filesystem=xdg-run/gnupg
+  - --filesystem=xdg-run/p11-kit/pkcs11
+  # Camel loads providers from one directory only; ours holds Exchange plus links to the runtime's
+  - --env=EDS_CAMEL_PROVIDER_DIR=/app/lib64/evolution-data-server/camel-providers
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /lib64/pkgconfig
+  - /share/pkgconfig
+  - /lib/cmake
+  - /lib64/cmake
+  - /man
+  - /share/doc
+  - /share/gtk-doc
+  - /share/man
+  - /share/aclocal
+  - /share/vala
+  - /share/gir-1.0
+  - '*.la'
+  - '*.a'
+
+modules:
+  # Exchange and Microsoft 365, against the runtime's Evolution Data Server
+  - name: evolution-ews
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DWITH_MSPACK=OFF
+      - -DWITH_EVOLUTION=OFF
+      - -DFORCE_INSTALL_PREFIX=ON
+    post-install:
+      - |
+        set -e
+        providers=/app/lib64/evolution-data-server/camel-providers
+        for file in /usr/lib64/evolution-data-server/camel-providers/*; do
+          ln -s "$file" "$providers/$(basename "$file")"
+        done
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/evolution-ews.git
+        tag: 3.62.2
+        commit: 3875d4914f02a5262edfa6bb554482238515d214
+      # Upstream's "Install development files" (c078b967, first in 3.63): Stamp builds against these headers
+      - type: patch
+        path: flatpak/evolution-ews-install-headers.patch
+
+  # The calendar views, from the GNOME Calendar branch Stamp's author maintains
+  - name: libgcal
+    buildsystem: meson
+    config-opts:
+      - -Dbuild_app=false
+      - -Dinstall_headers=true
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/jbrummer/gnome-calendar.git
+        commit: 046db6349ebbf9c75e69768628925a8247302ac0
+      # The runtime's Evolution Data Server is built on libical 3; this undoes the branch's move to libical 4
+      - type: patch
+        path: flatpak/libgcal-libical-3.patch
+
+  - name: pcsc-lite
+    buildsystem: meson
+    config-opts:
+      - -Dlibudev=false
+      - -Dlibsystemd=false
+      - -Dlibusb=false
+      - -Dpolkit=false
+      - -Dusb=false
+      - -Dserial=false
+    cleanup:
+      - /bin
+      - /sbin
+      - /lib/libpcscspy*
+      - /lib64/libpcscspy*
+    sources:
+      - type: archive
+        url: https://pcsclite.apdu.fr/files/pcsc-lite-2.5.3.tar.xz
+        sha256: fe2bb733ecf95e52768907eb00da9f9f3daf180960283e514a05dcc090afa3bd
+
+  - name: opensc
+    build-options:
+      cppflags: -I/app/include/PCSC
+    config-opts:
+      - --disable-doc
+      - --disable-man
+      - --with-completiondir=/app/share/bash-completion/completions
+      - --disable-tests
+      - --disable-strict
+    make-install-args:
+      - p11kitdir=/app/share/p11-kit/modules
+    post-install:
+      - install -Dm644 opensc-stamp.conf /app/etc/opensc.conf
+    cleanup:
+      - /bin
+      - /share/opensc
+      - /share/bash-completion
+    sources:
+      # No release builds against OpenSSL 4 yet (0.27.1 does not); move to the next one
+      - type: git
+        url: https://github.com/OpenSC/OpenSC.git
+        commit: 924013df37c03c6586596c8a2c169d3748135b77
+      - type: file
+        path: data/opensc.conf
+        dest-filename: opensc-stamp.conf
+
+  - name: stamp
+    buildsystem: meson
+    config-opts:
+      - -Ddevel=false
+      - -Dcalendar=true
+    sources:
+      - type: dir
+        path: .
+        skip:
+          - .flatpak-builder
+          - build-flatpak
