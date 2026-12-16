@@ -101,7 +101,7 @@ row.shortcut-row {
 
 /* Full-colour tab icons */
 viewswitcher stack image {
-  -gtk-icon-size: 24px;
+  -gtk-icon-size: 32px;
 }
 
 /* One line above the tab bar: the toolbar view draws it, so the bar inside adds none */
@@ -146,7 +146,7 @@ viewswitcher indicatorbin > indicator > label {
 
 viewswitcher indicatorbin > mask,
 viewswitcher indicatorbin > indicator {
-  transform: translate(8px, -1px);
+  transform: translate(-10px, 4px);
 }
 
 /* The composer's address and subject fields */
