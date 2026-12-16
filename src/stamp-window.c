@@ -80,7 +80,15 @@ on_mail_unread_changed (GObject    *object,
   guint unread = 0;
 
   g_object_get (object, "unread", &unread, NULL);
-  adw_view_stack_page_set_badge_number (self->mail_stack_page, unread);
+  if (unread == 0) {
+    adw_view_stack_page_set_title (self->mail_stack_page, _("Mail"));
+  } else {
+    g_autofree char *count = unread > 999 ? g_strdup ("999+") : g_strdup_printf ("%u", unread);
+    g_autofree char *title = g_strdup_printf ("%s (%s)", _("Mail"), count);
+
+    /* A badge sits badly on the full-colour tab icon, so the count goes in the label */
+    adw_view_stack_page_set_title (self->mail_stack_page, title);
+  }
 }
 
 static void

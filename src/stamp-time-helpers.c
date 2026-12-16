@@ -291,14 +291,12 @@ stamp_time_helpers_utf_friendly_time (time_t   date,
   }
 
   if (format != NULL) {
-    str = eel_strdup_strftime (format, &then);
-    /* The formats (and their translations) use U+2236 RATIO, which the elementary font draws badly */
-    if (str != NULL) {
-      GString *plain = g_string_new (str);
-      g_string_replace (plain, "\u2236", ":", 0);
-      g_free (str);
-      str = g_string_free (plain, FALSE);
-    }
+    /* The formats (and their translations) use U+2236 RATIO. The elementary font draws it badly,
+     * and a locale that is not UTF-8 (plain "en_US") turns it into mojibake. */
+    g_autoptr (GString) plain = g_string_new (format);
+
+    g_string_replace (plain, "\u2236", ":", 0);
+    str = eel_strdup_strftime (plain->str, &then);
   }
 
   if (str == NULL) {
