@@ -1,6 +1,6 @@
 desktop_file = i18n.merge_file(
-        input: 'org.tabos.stamp.desktop.in',
-       output: 'org.tabos.stamp.desktop',
+        input: 'com.oculusdesktop.stamp.desktop.in',
+       output: 'com.oculusdesktop.stamp.desktop',
          type: 'desktop',
        po_dir: '../po',
       install: true,
@@ -13,8 +13,8 @@ if desktop_utils.found()
 endif
 
 appstream_file = i18n.merge_file(
-        input: 'org.tabos.stamp.metainfo.xml.in',
-       output: 'org.tabos.stamp.metainfo.xml',
+        input: 'com.oculusdesktop.stamp.metainfo.xml.in',
+       output: 'com.oculusdesktop.stamp.metainfo.xml',
        po_dir: '../po',
       install: true,
   install_dir: get_option('datadir') / 'metainfo'

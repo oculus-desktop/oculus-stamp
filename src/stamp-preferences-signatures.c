@@ -125,7 +125,7 @@ stamp_preferences_signatures_class_init (StampPreferencesSignaturesClass *klass)
 
   gobject_class->dispose = stamp_preferences_signatures_dispose;
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/stamp-preferences-signatures.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/stamp-preferences-signatures.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesSignatures, signatures_group);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesSignatures, add_signature);
@@ -260,7 +260,7 @@ stamp_preferences_signature_editor_class_init (StampPreferencesSignatureEditorCl
 
   gobject_class->dispose = stamp_preferences_signature_editor_dispose;
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/stamp-preferences-signatures-editor.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/stamp-preferences-signatures-editor.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesSignatureEditor, editor_window_title);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesSignatureEditor, name_row);

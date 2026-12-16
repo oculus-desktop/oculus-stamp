@@ -38,6 +38,21 @@ template $StampConversationList: Adw.Bin {
         }
 
         [start]
+        Button new_message {
+          accessibility {
+            label: _("New Message");
+          }
+
+          icon-name: "mail-message-new";
+          tooltip-text: _("New Message");
+          action-name: "mail.composer-new";
+
+          styles [
+            "large-icons",
+          ]
+        }
+
+        [start]
         ToggleButton start_search_btn {
           active: bind search_bar.search-mode-enabled bidirectional;
           icon-name: "edit-find-symbolic";
@@ -167,26 +182,6 @@ template $StampConversationList: Adw.Bin {
             name: "content";
 
             child: Overlay {
-              [overlay]
-              Button new_message {
-                accessibility {
-                  label: _("New Message");
-                }
-
-                halign: end;
-                valign: end;
-                icon-name: "document-edit-symbolic";
-                tooltip-text: _("New Message");
-
-                styles [
-                  "suggested-action",
-                  "circular",
-                  "fab",
-                ]
-
-                action-name: "mail.composer-new";
-              }
-
               [overlay]
               Button scroll_to_top {
                 accessibility {

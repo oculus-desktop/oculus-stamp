@@ -44,6 +44,7 @@ struct _StampConversationRow {
   GtkBox parent_instance;
 
   GtkStack *stack;
+  GtkWidget *status_dot;
   GtkCheckButton *check_button;
   AdwAvatar *avatar;
   GtkInscription *participants;
@@ -307,19 +308,22 @@ set_unread_status (StampConversationRow *self,
                    gboolean              unread)
 {
   self->unread = unread;
+  gtk_widget_set_opacity (self->status_dot, unread ? 1.0 : 0.0);
+  if (unread)
+    gtk_widget_add_css_class (GTK_WIDGET (self), "unread");
+  else
+    gtk_widget_remove_css_class (GTK_WIDGET (self), "unread");
 
   if (!unread) {
     gtk_widget_add_css_class (GTK_WIDGET (self->body), "dim-label");
     gtk_widget_remove_css_class (GTK_WIDGET (self->topic), "caption-heading");
     gtk_widget_add_css_class (GTK_WIDGET (self->topic), "caption");
     gtk_widget_remove_css_class (GTK_WIDGET (self->participants), "heading");
-    gtk_widget_remove_css_class (GTK_WIDGET (self->topic), "accent");
   } else {
     gtk_widget_remove_css_class (GTK_WIDGET (self->topic), "caption");
     gtk_widget_remove_css_class (GTK_WIDGET (self->body), "dim-label");
     gtk_widget_add_css_class (GTK_WIDGET (self->topic), "caption-heading");
     gtk_widget_add_css_class (GTK_WIDGET (self->participants), "heading");
-    gtk_widget_add_css_class (GTK_WIDGET (self->topic), "accent");
   }
 
   update_swipe_actions (self);
@@ -521,8 +525,9 @@ stamp_conversation_row_class_init (StampConversationRowClass *klass)
   object_class->get_property = stamp_conversation_row_get_property;
   object_class->set_property = stamp_conversation_row_set_property;
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/mail/conversation-list/stamp-conversation-row.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/mail/conversation-list/stamp-conversation-row.ui");
   gtk_widget_class_bind_template_child (widget_class, StampConversationRow, stack);
+  gtk_widget_class_bind_template_child (widget_class, StampConversationRow, status_dot);
   gtk_widget_class_bind_template_child (widget_class, StampConversationRow, check_button);
   gtk_widget_class_bind_template_child (widget_class, StampConversationRow, avatar);
   gtk_widget_class_bind_template_child (widget_class, StampConversationRow, participants);
@@ -916,7 +921,7 @@ stamp_conversation_row_set_selection_visible (StampConversationRow *self,
   if (visible) {
     gtk_stack_set_visible_child (self->stack, GTK_WIDGET (self->check_button));
   } else {
-    gtk_stack_set_visible_child (self->stack, GTK_WIDGET (self->avatar));
+    gtk_stack_set_visible_child (self->stack, self->status_dot);
     gtk_check_button_set_active (self->check_button, FALSE);
   }
 }

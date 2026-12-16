@@ -100,7 +100,21 @@ template $StampConversationRow: Box {
       ]
 
       Stack stack {
+        hhomogeneous: false;
+        vhomogeneous: false;
+
+        Box status_dot {
+          halign: center;
+          valign: start;
+
+          styles [
+            "unread-dot",
+          ]
+        }
+
         Adw.Avatar avatar {
+          visible: false;
+
           valign: start;
           size: 32;
           show-initials: true;
@@ -130,6 +144,10 @@ template $StampConversationRow: Box {
         }
 
         Inscription participants {
+          styles [
+            "sender",
+          ]
+
           hexpand: true;
           xalign: 0;
           text-overflow: ellipsize_end;

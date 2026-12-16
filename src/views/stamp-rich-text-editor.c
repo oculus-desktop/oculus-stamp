@@ -408,7 +408,7 @@ stamp_rich_text_editor_class_init (StampRichTextEditorClass *klass)
   signals[CHANGED] = g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
                                    0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/stamp-rich-text-editor.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/stamp-rich-text-editor.ui");
   gtk_widget_class_bind_template_child (widget_class, StampRichTextEditor, webview_bin);
   gtk_widget_class_bind_template_child (widget_class, StampRichTextEditor, toolbar);
 }
@@ -453,14 +453,14 @@ stamp_rich_text_editor_init (StampRichTextEditor *self)
   webkit_user_content_manager_register_script_message_handler (manager, "stampEditorState", NULL);
   g_signal_connect_object (manager, "script-message-received::stampEditorPasteImage", G_CALLBACK (on_paste_image), self, G_CONNECT_DEFAULT);
   webkit_user_content_manager_register_script_message_handler (manager, "stampEditorPasteImage", NULL);
-  script = g_resources_lookup_data ("/org/tabos/stamp/stamp-rich-text-editor.js", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
+  script = g_resources_lookup_data ("/com/oculusdesktop/stamp/stamp-rich-text-editor.js", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
   user_script = webkit_user_script_new (g_bytes_get_data (script, NULL), WEBKIT_USER_CONTENT_INJECT_TOP_FRAME,
                                         WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_END, NULL, NULL);
   webkit_user_content_manager_add_script (manager, user_script);
 
   g_signal_connect_object (self->web_view, "load-changed", G_CALLBACK (on_load_changed), self, G_CONNECT_DEFAULT);
   set_ready (self, FALSE);
-  document = g_resources_lookup_data ("/org/tabos/stamp/blank-message-template.html", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
+  document = g_resources_lookup_data ("/com/oculusdesktop/stamp/blank-message-template.html", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
 
   webkit_web_view_load_html (WEBKIT_WEB_VIEW (self->web_view), g_bytes_get_data (document, NULL), NULL);
 }

@@ -595,7 +595,7 @@ stamp_contact_completion_class_init (StampContactCompletionClass *klass)
 
   widget_class->grab_focus = stamp_contact_completion_grab_focus;
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/mail/composer/stamp-contact-completion.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/mail/composer/stamp-contact-completion.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampContactCompletion, wrap_box);
   gtk_widget_class_bind_template_child (widget_class, StampContactCompletion, entry);

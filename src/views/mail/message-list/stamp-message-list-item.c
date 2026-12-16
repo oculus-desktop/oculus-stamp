@@ -1226,7 +1226,7 @@ stamp_message_list_item_class_init (StampMessageListItemClass *klass)
 
   g_type_ensure (STAMP_TYPE_WEBVIEW);
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/mail/message-list/stamp-message-list-item.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/mail/message-list/stamp-message-list-item.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampMessageListItem, header);
   gtk_widget_class_bind_template_child (widget_class, StampMessageListItem, blocked_images_banner);

@@ -1,11 +1,12 @@
 <component type="desktop-application">
-  <id>org.tabos.stamp</id>
+  <id>com.oculusdesktop.stamp</id>
+  <replaces><id>org.tabos.stamp</id></replaces>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Stamp</name>
   <summary>Mails and more</summary>
   <description>
-    <p>Stamp is a modern personal information management application that provides integrated mail and contacts functionality, designed for the GNOME desktop.</p>
+    <p>Stamp is a modern personal information management application that provides integrated mail and contacts functionality, built for Oculus Desktop.</p>
     <p>Built on the Evolution Data Server stack, Stamp supports a wide range of industry standard data formats and network protocols for information exchange, with an emphasis on standards compliance and security. Messages can be signed and encrypted using OpenPGP and S/MIME, and Stamp supports Brand Indicators for Message Identification (BIMI) as well as one-click unsubscribe from mailing lists.</p>
     <p>Manage your email accounts, stay on top of your conversations and keep your address books in sync — all in a clean, focused and privacy-friendly interface.</p>
   </description>
@@ -29,24 +30,10 @@
   </developer>
   <url type="homepage">https://www.tabos.org/</url>
   <url type="vcs-browser">https://gitlab.gnome.org/jbrummer/stamp</url>
-  <url type="bugtracker">https://gitlab.gnome.org/jbrummer/stamp/-/work_items</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/oculus-stamp/issues</url>
   <translation type="gettext">stamp</translation>
-  <launchable type="desktop-id">org.tabos.stamp.desktop</launchable>
+  <launchable type="desktop-id">com.oculusdesktop.stamp.desktop</launchable>
   <content_rating type="oars-1.1" />
-  <branding>
-    <color type="primary" scheme_preference="light">#ff00ff</color>
-    <color type="primary" scheme_preference="dark">#993d3d</color>
-  </branding>
-  <screenshots>
-    <screenshot type="default">
-      <image>https://www.tabos.org/stamp/stamp1.png</image>
-      <caption>Overview</caption>
-    </screenshot>
-    <screenshot>
-      <image>https://www.tabos.org/stamp/stamp2.png</image>
-      <caption>Mail</caption>
-    </screenshot>
-  </screenshots>
   <releases>
     <release version="0.6.0" date="2026-12-13">
       <description>

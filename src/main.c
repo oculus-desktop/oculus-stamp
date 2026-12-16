@@ -42,7 +42,7 @@ main (gint    argc,
   g_set_application_name (_("Stamp"));
   stamp_settings_init ();
 
-  app = stamp_application_new ("org.tabos.stamp", G_APPLICATION_HANDLES_COMMAND_LINE);
+  app = stamp_application_new ("com.oculusdesktop.stamp", G_APPLICATION_HANDLES_COMMAND_LINE);
   ret = g_application_run (G_APPLICATION (app), argc, argv);
 
   stamp_settings_shutdown ();

@@ -33,7 +33,7 @@ template $StampWindow: Adw.ApplicationWindow {
 
         Adw.StatusPage {
           title: _("Stamp");
-          icon-name: "org.tabos.stamp";
+          icon-name: "com.oculusdesktop.stamp";
           description: _("Loading configuration");
 
           styles [
@@ -53,26 +53,68 @@ template $StampWindow: Adw.ApplicationWindow {
           show-end-title-buttons: true;
         }
 
-        Adw.StatusPage {
-          title: _("Stamp");
-          icon-name: "org.tabos.stamp";
-          description: _("Stamp uses email accounts configured in System Settings.");
+        Grid {
+          halign: center;
+          valign: center;
+          vexpand: true;
+          margin-start: 24;
+          margin-end: 24;
+          margin-bottom: 48;
+          column-spacing: 12;
 
-          styles [
-            "icon-dropshadow",
-          ]
+          Image {
+            icon-name: "com.oculusdesktop.stamp";
+            pixel-size: 64;
+            valign: start;
 
-          child: Button {
-            halign: center;
+            layout {
+              column: 0;
+              row: 0;
+              row-span: 2;
+            }
+          }
+
+          Label {
+            label: _("Connect an Account");
+            xalign: 0;
+            wrap: true;
+
+            styles [
+              "title-1",
+            ]
+
+            layout {
+              column: 1;
+              row: 0;
+            }
+          }
+
+          Label {
+            label: _("Stamp uses email accounts configured in System Settings.");
+            xalign: 0;
+            wrap: true;
+
+            layout {
+              column: 1;
+              row: 1;
+            }
+          }
+
+          Button {
             use-underline: true;
             label: _("_Online Accounts…");
+            margin-top: 24;
             clicked => $on_open_settings_clicked();
 
             styles [
               "suggested-action",
-              "pill",
             ]
-          };
+
+            layout {
+              column: 1;
+              row: 2;
+            }
+          }
         }
       };
     }
@@ -84,7 +126,7 @@ template $StampWindow: Adw.ApplicationWindow {
         Adw.ViewStackPage mail_stack_page {
           name: "mail";
           title: _("Mail");
-          icon-name: "mail-unread-symbolic";
+          icon-name: "mail-inbox-symbolic";
 
           child: $StampMailView mail_view {
             stack: bind main_view_stack;

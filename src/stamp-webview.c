@@ -157,7 +157,7 @@ request_page_size_timeout (gpointer user_data)
 static void
 collapse_quotes_in_page (WebKitWebView *web_view)
 {
-  g_autoptr (GBytes) data = g_resources_lookup_data ("/org/tabos/stamp/stamp-quote-collapse.js", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
+  g_autoptr (GBytes) data = g_resources_lookup_data ("/com/oculusdesktop/stamp/stamp-quote-collapse.js", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
 
   webkit_web_view_evaluate_javascript (web_view, g_bytes_get_data (data, NULL), -1, NULL, NULL, NULL, NULL, NULL);
 }
@@ -165,11 +165,15 @@ collapse_quotes_in_page (WebKitWebView *web_view)
 static void
 apply_color_scheme (StampWebView *self)
 {
-  gboolean dark = adw_style_manager_get_dark (adw_style_manager_get_default ());
+  GtkInterfaceColorScheme scheme = GTK_INTERFACE_COLOR_SCHEME_DEFAULT;
+  gboolean dark;
   g_autofree gchar *script = NULL;
 
   if (!self->loaded)
     return;
+
+  g_object_get (gtk_settings_get_default (), "gtk-interface-color-scheme", &scheme, NULL);
+  dark = scheme == GTK_INTERFACE_COLOR_SCHEME_DARK;
 
   script = g_strdup_printf (
     "var s = document.getElementById('stamp-theme');"
@@ -187,9 +191,9 @@ apply_color_scheme (StampWebView *self)
 }
 
 static void
-on_dark_changed (AdwStyleManager *manager,
-                 GParamSpec      *pspec,
-                 StampWebView    *self)
+on_dark_changed (GtkSettings  *settings,
+                 GParamSpec   *pspec,
+                 StampWebView *self)
 {
   apply_color_scheme (self);
 }
@@ -393,7 +397,7 @@ stamp_webview_constructed (GObject *object)
   controller = gtk_event_controller_key_new ();
   g_signal_connect_object (G_OBJECT (controller), "key-released", G_CALLBACK (on_key_released), self, G_CONNECT_DEFAULT);
   gtk_widget_add_controller (GTK_WIDGET (self), controller);
-  g_signal_connect_object (adw_style_manager_get_default (), "notify::dark", G_CALLBACK (on_dark_changed), self, G_CONNECT_DEFAULT);
+  g_signal_connect_object (gtk_settings_get_default (), "notify::gtk-interface-color-scheme", G_CALLBACK (on_dark_changed), self, G_CONNECT_DEFAULT);
   g_signal_connect_object (G_OBJECT (self), "load-changed", G_CALLBACK (on_load_changed), self, G_CONNECT_DEFAULT);
   g_signal_connect_object (G_OBJECT (self), "decide-policy", G_CALLBACK (on_decide_policy), self, G_CONNECT_DEFAULT);
 }
@@ -510,7 +514,7 @@ stamp_webview_load_plain_text (StampWebView *self,
                                gchar        *content)
 {
   if (content) {
-    g_autoptr (GBytes) template = g_resources_lookup_data ("/org/tabos/stamp/blank-message-template.html", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
+    g_autoptr (GBytes) template = g_resources_lookup_data ("/com/oculusdesktop/stamp/blank-message-template.html", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
 
     webkit_web_view_load_html (WEBKIT_WEB_VIEW (self), g_bytes_get_data (template, NULL), NULL);
 

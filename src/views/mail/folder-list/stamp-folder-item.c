@@ -60,31 +60,31 @@ get_icon (StampFolderItem *self,
 
   switch (type) {
     case STAMP_FOLDER_TYPE_INBOX:
-      return "inbox-symbolic";
+      return "mail-inbox";
     case STAMP_FOLDER_TYPE_STARRED:
-      return "starred-symbolic";
+      return "starred";
     case STAMP_FOLDER_TYPE_IMPORTANT:
-      return "mail-mark-important-symbolic";
+      return "mail-mark-important";
     case STAMP_FOLDER_TYPE_OUTBOX:
-      return "outbox-symbolic";
+      return "mail-outbox";
     case STAMP_FOLDER_TYPE_DRAFTS:
-      return "drafts-symbolic";
+      return "folder";
     case STAMP_FOLDER_TYPE_SENT:
-      return "sent-symbolic";
+      return "folder";
     case STAMP_FOLDER_TYPE_JUNK:
-      return "junk-symbolic";
+      return "edit-flag";
     case STAMP_FOLDER_TYPE_TRASH:
-      return "user-trash-symbolic";
+      return "user-trash";
     case STAMP_FOLDER_TYPE_ARCHIVES:
-      return "archive-symbolic";
+      return "folder";
     case STAMP_FOLDER_TYPE_TEMPLATES:
-      return "folder-templates-symbolic";
+      return "folder";
     case STAMP_FOLDER_TYPE_NORMAL:
     default:
       break;
   }
 
-  return "folder-symbolic";
+  return "folder";
 }
 
 static StampFolderItem *
@@ -235,7 +235,7 @@ play_incoming_sound (void)
   g_autoptr (GstElement) player = NULL;
 
   player = gst_element_factory_make ("playbin", NULL);
-  g_object_set (player, "uri", "resource:///org/tabos/stamp/sounds/incoming.wav", NULL);
+  g_object_set (player, "uri", "resource:///com/oculusdesktop/stamp/sounds/incoming.wav", NULL);
   gst_element_set_state (player, GST_STATE_PLAYING);
 }
 

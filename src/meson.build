@@ -161,6 +161,7 @@ stamp_deps = [
   dependency('gtk4'),
   dependency('gio-unix-2.0'),
   dependency('libadwaita-1', version: '>= 1.4'),
+  dependency('granite-7', version: '>= 7.7.0'),
   dependency('gsettings-desktop-schemas'),
   dependency('gstreamer-1.0'),
   dependency('libedataserverui4-1.0'),

@@ -116,7 +116,7 @@ stamp_preferences_class_init (StampPreferencesClass *klass)
 
   gobject_class->dispose = stamp_preferences_dispose;
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/stamp-preferences.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/stamp-preferences.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, background_notifications);
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, autostart);

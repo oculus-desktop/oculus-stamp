@@ -789,7 +789,7 @@ stamp_preferences_account_class_init (StampPreferencesAccountClass *klass)
   gobject_class->get_property = stamp_preferences_account_get_property;
   gobject_class->set_property = stamp_preferences_account_set_property;
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/stamp-preferences-account.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/stamp-preferences-account.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, window_title);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccount, page);
@@ -966,7 +966,7 @@ stamp_preferences_account_editor_class_init (StampPreferencesAccountEditorClass 
   gobject_class->get_property = stamp_preferences_account_editor_get_property;
   gobject_class->set_property = stamp_preferences_account_editor_set_property;
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/stamp-preferences-account-editor.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/stamp-preferences-account-editor.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccountEditor, editor_window_title);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesAccountEditor, mail_row);

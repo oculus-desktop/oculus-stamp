@@ -367,7 +367,7 @@ stamp_calendar_view_class_init (StampCalendarViewClass *klass)
 
   g_object_class_install_properties (object_class, G_N_ELEMENTS (properties), properties);
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/calendar/stamp-calendar-view.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/calendar/stamp-calendar-view.ui");
 
   gtk_widget_class_bind_template_callback (widget_class, event_activated);
   gtk_widget_class_bind_template_callback (widget_class, create_meeting);

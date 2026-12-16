@@ -268,7 +268,7 @@ stamp_date_time_picker_class_init (StampDateTimePickerClass *klass)
   properties[PROP_SUBTITLE] = g_param_spec_string ("subtitle", NULL, NULL, "", G_PARAM_READABLE | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, G_N_ELEMENTS (properties), properties);
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/stamp-date-time-picker.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/stamp-date-time-picker.ui");
   gtk_widget_class_bind_template_child (widget_class, StampDateTimePicker, date_button);
   gtk_widget_class_bind_template_child (widget_class, StampDateTimePicker, time_button);
   gtk_widget_class_bind_template_child (widget_class, StampDateTimePicker, calendar);

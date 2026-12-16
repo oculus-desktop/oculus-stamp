@@ -80,7 +80,6 @@ on_mail_unread_changed (GObject    *object,
   guint unread = 0;
 
   g_object_get (object, "unread", &unread, NULL);
-  adw_view_stack_page_set_needs_attention (self->mail_stack_page, unread > 0);
   adw_view_stack_page_set_badge_number (self->mail_stack_page, unread);
 }
 
@@ -233,7 +232,7 @@ stamp_window_class_init (StampWindowClass *klass)
                                              G_PARAM_CONSTRUCT_ONLY | G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS);
   g_object_class_install_properties (object_class, G_N_ELEMENTS (props), props);
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/stamp-window.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/stamp-window.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampWindow, app_view_stack);
   gtk_widget_class_bind_template_child (widget_class, StampWindow, main_view_stack);

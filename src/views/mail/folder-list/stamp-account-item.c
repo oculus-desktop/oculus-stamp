@@ -149,7 +149,7 @@ show_info (StampAccountItem *self,
 
     labels_item = stamp_folder_item_new (account, labels_info);
 
-    stamp_item_set_icon_name (STAMP_ITEM (labels_item), "user-bookmarks-symbolic");
+    stamp_item_set_icon_name (STAMP_ITEM (labels_item), "user-bookmarks");
     stamp_item_set_list_store_type (STAMP_ITEM (labels_item), STAMP_TYPE_FOLDER_ITEM);
     child_store = stamp_item_get_list_store (STAMP_ITEM (labels_item));
 

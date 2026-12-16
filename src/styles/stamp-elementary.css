@@ -1,0 +1,108 @@
+/* Names that Adwaita's stylesheet defines and Stamp's and libgcal's CSS use, mapped onto the elementary stylesheet.
+ * @accent_color comes from the elementary stylesheet and follows the user's accent. */
+@define-color accent_bg_color @accent_color_500;
+@define-color accent_fg_color white;
+
+:root {
+  --accent-color: @accent_color;
+  --accent-bg-color: @accent_color_500;
+  --accent-fg-color: white;
+  --destructive-color: @error_color;
+  --destructive-bg-color: @error_color;
+  --destructive-fg-color: white;
+  --success-color: @success_color;
+  --success-bg-color: @success_color;
+  --success-fg-color: white;
+  --window-fg-color: @fg_color;
+  --sidebar-fg-color: @fg_color;
+  --view-fg-color: @text_color;
+  --view-bg-color: @base_color;
+  --base-color: @base_color;
+  --bg-color: @bg_color;
+  --popover-bg-color: @bg_color;
+  --popover-fg-color: @fg_color;
+  --headerbar-fg-color: @fg_color;
+  --headerbar-shade-color: alpha(black, 0.12);
+  --raised-shade-color: alpha(black, 0.12);
+  --raised-shade-color-base: black;
+  --separator-color: @borders;
+  --border-color: @borders;
+  --border-width: 1px;
+  --dim-opacity: 0.55;
+  --insensitive-fg-color: @insensitive_fg_color;
+  --focus-ring-color: alpha(@accent_color, 0.5);
+  --secondary-sidebar-bg-color: @bg_color;
+}
+
+.secondary-sidebar-pane {
+  background-color: @bg_color;
+}
+
+/* The elementary stylesheet draws no arrow for libadwaita's split and menu buttons */
+menubutton > button arrow {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+/* libadwaita marks a tab holding a count with "badge", which elementary draws as a red disc */
+viewswitcher indicatorbin.badge {
+  color: inherit;
+  text-shadow: none;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* The unread count on the Mail tab; Adwaita's stylesheet draws this otherwise */
+viewswitcher indicatorbin > indicator {
+  min-width: 1.4em;
+  min-height: 1.4em;
+  border-radius: 999px;
+  background: @accent_color_500;
+  color: white;
+  font-size: 0.8em;
+  font-weight: bold;
+}
+
+/* Adwaita pads list rows and boxed lists itself; the elementary stylesheet leaves that to the app */
+.contact-row {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+/* Folder list as dense as elementary Mail's */
+.folder-row {
+  padding: 3px 6px;
+  border-spacing: 6px;
+}
+
+/* Conversation rows laid out as in elementary Mail */
+.conversation-row {
+  padding: 12px;
+  border-spacing: 12px 6px;
+}
+
+listview > row + row .conversation-row {
+  box-shadow: 0 -1px 0 @menu_separator;
+}
+
+.conversation-row .sender {
+  font-size: 1.15em;
+}
+
+.unread .sender {
+  color: @accent_color;
+  font-weight: bolder;
+}
+
+.unread-dot {
+  min-width: 10px;
+  min-height: 10px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: @accent_color_500;
+}
+
+row.shortcut-row {
+  padding: 9px 12px;
+}

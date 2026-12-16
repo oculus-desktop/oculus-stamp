@@ -87,7 +87,7 @@ stamp_contact_row_class_init (StampContactRowClass *klass)
   object_class->get_property = stamp_contact_row_get_property;
   object_class->set_property = stamp_contact_row_set_property;
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/contact/contact-list/stamp-contact-row.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/contact/contact-list/stamp-contact-row.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampContactRow, name);
   gtk_widget_class_bind_template_child (widget_class, StampContactRow, avatar);

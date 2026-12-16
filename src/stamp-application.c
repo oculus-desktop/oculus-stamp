@@ -22,6 +22,7 @@
 #include "stamp-application.h"
 
 #include <glib/gi18n.h>
+#include <granite-7.h>
 #include <pk11pub.h>
 
 #include "stamp-composer.h"
@@ -34,7 +35,7 @@
 #include "stamp-window.h"
 
 struct _StampApplication {
-  AdwApplication parent_instance;
+  GtkApplication parent_instance;
 
   gboolean start_hidden;
   gboolean startup_finished;
@@ -47,7 +48,7 @@ struct _StampApplication {
   GThread *main_thread;
 };
 
-G_DEFINE_FINAL_TYPE (StampApplication, stamp_application, ADW_TYPE_APPLICATION);
+G_DEFINE_FINAL_TYPE (StampApplication, stamp_application, GTK_TYPE_APPLICATION);
 
 StampApplication *
 stamp_application_new (const gchar       *application_id,
@@ -60,7 +61,7 @@ stamp_application_new (const gchar       *application_id,
   stamp_application = g_object_new (STAMP_TYPE_APPLICATION,
                                     "application-id", application_id,
                                     "flags", flags,
-                                    "resource-base-path", "/org/tabos/stamp",
+                                    "resource-base-path", "/com/oculusdesktop/stamp",
                                     NULL);
 
   return stamp_application;
@@ -360,6 +361,12 @@ stamp_application_startup (GApplication *app)
 
   G_APPLICATION_CLASS (stamp_application_parent_class)->startup (app);
 
+  /* The elementary stylesheet, plus Application.css from the resource base path. libadwaita is never initialized,
+   * so its widgets take that stylesheet instead of Adwaita's. */
+  granite_init ();
+  /* The arrows and other symbols libadwaita widgets draw */
+  gtk_icon_theme_add_resource_path (gtk_icon_theme_get_for_display (gdk_display_get_default ()), "/org/gnome/Adwaita/icons");
+
   self->session = stamp_session_get_default ();
   stamp_session_set_credentials_func (self->session, stamp_credentials_prompt_sync, NULL);
   g_signal_connect_object (self->session, "pk11-password", G_CALLBACK (on_pk11_password), self, G_CONNECT_DEFAULT);
@@ -406,33 +413,6 @@ stamp_application_class_init (StampApplicationClass *klass)
   app_class->handle_local_options = stamp_application_handle_local_options;
 
   object_class->dispose = stamp_application_dispose;
-}
-
-static void
-stamp_application_about_action (GSimpleAction *action,
-                                GVariant      *parameter,
-                                gpointer       user_data)
-{
-  static const gchar *developers[] = {"Jan-Michael Brummer", "Michael Catanzaro", NULL};
-  static const gchar *designers[] = {"Tobias Bernard", NULL};
-  static const gchar *sponsors[] = {"grommunio GmbH https://grommunio.com/", NULL};
-  StampApplication *self = STAMP_APPLICATION (user_data);
-  GtkWindow *window = NULL;
-  AdwDialog *dialog;
-
-  g_assert (STAMP_IS_APPLICATION (self));
-
-  window = gtk_application_get_active_window (GTK_APPLICATION (self));
-
-  dialog = adw_about_dialog_new_from_appdata ("/org/tabos/stamp/org.tabos.stamp.metainfo.xml", PACKAGE_VERSION);
-  adw_about_dialog_set_translator_credits (ADW_ABOUT_DIALOG (dialog), _("translator-credits"));
-  adw_about_dialog_set_developers (ADW_ABOUT_DIALOG (dialog), developers);
-  adw_about_dialog_set_designers (ADW_ABOUT_DIALOG (dialog), designers);
-  adw_about_dialog_set_copyright (ADW_ABOUT_DIALOG (dialog), "© 2024-2026 Jan-Michael Brummer");
-  adw_about_dialog_set_version (ADW_ABOUT_DIALOG (dialog), VERSION);
-
-  adw_about_dialog_add_acknowledgement_section (ADW_ABOUT_DIALOG (dialog), _("Sponsors"), sponsors);
-  adw_dialog_present (dialog, GTK_WIDGET (window));
 }
 
 static void cancel_quit (StampApplication *self);
@@ -631,10 +611,22 @@ stamp_application_show_message (GSimpleAction *action,
   gtk_window_present (GTK_WINDOW (window));
 }
 
+static void
+stamp_application_shortcuts_action (GSimpleAction *action,
+                                    GVariant      *parameter,
+                                    gpointer       user_data)
+{
+  StampApplication *self = STAMP_APPLICATION (user_data);
+  g_autoptr (GtkBuilder) builder = gtk_builder_new_from_resource ("/com/oculusdesktop/stamp/shortcuts-dialog.ui");
+  AdwDialog *dialog = ADW_DIALOG (gtk_builder_get_object (builder, "shortcuts_dialog"));
+
+  adw_dialog_present (dialog, GTK_WIDGET (gtk_application_get_active_window (GTK_APPLICATION (self))));
+}
+
 static const GActionEntry app_actions[] = {
+  { "shortcuts", stamp_application_shortcuts_action },
   { "accounts", stamp_application_accounts_action },
   { "quit", stamp_application_quit_action },
-  { "about", stamp_application_about_action },
   { "preferences", stamp_application_preferences_action },
   { "show-message", stamp_application_show_message, "s" },
 };

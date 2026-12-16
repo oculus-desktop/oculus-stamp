@@ -52,7 +52,7 @@ stamp_book_row_class_init (StampBookRowClass *klass)
 
   G_OBJECT_CLASS (klass)->dispose = stamp_book_row_dispose;
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/contact/book-list/stamp-book-row.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/contact/book-list/stamp-book-row.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampBookRow, image);
   gtk_widget_class_bind_template_child (widget_class, StampBookRow, inscription);

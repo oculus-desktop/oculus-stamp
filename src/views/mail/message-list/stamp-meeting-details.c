@@ -56,7 +56,7 @@ stamp_meeting_details_class_init (StampMeetingDetailsClass *klass)
   GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
 
   object_class->dispose = stamp_meeting_details_dispose;
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/mail/message-list/stamp-meeting-details.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/mail/message-list/stamp-meeting-details.ui");
 
   gtk_widget_class_bind_template_child (widget_class, StampMeetingDetails, heading);
   gtk_widget_class_bind_template_child (widget_class, StampMeetingDetails, summary);

@@ -926,7 +926,7 @@ stamp_folder_list_class_init (StampFolderListClass *klass)
   GtkWidgetClass *widget_class = GTK_WIDGET_CLASS (klass);
   GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/views/mail/folder-list/stamp-folder-list.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/views/mail/folder-list/stamp-folder-list.ui");
 
   object_class->dispose = stamp_folder_list_dispose;
 
@@ -968,7 +968,7 @@ stamp_folder_list_init (StampFolderList *self)
 
   self->collection = stamp_collection_item_new (STAMP_COLLECTION_COMBINED_INBOX);
   stamp_item_set_name (STAMP_ITEM (self->collection), _("Combined Inbox"));
-  stamp_item_set_icon_name (STAMP_ITEM (self->collection), "inbox-symbolic");
+  stamp_item_set_icon_name (STAMP_ITEM (self->collection), "mail-inbox");
 
   self->collection_group = g_object_new (STAMP_TYPE_ITEM, NULL);
   stamp_item_set_name (self->collection_group, _("All Mailboxes"));

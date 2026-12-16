@@ -425,7 +425,7 @@ stamp_preferences_out_of_office_class_init (StampPreferencesOutOfOfficeClass *kl
   g_type_ensure (STAMP_TYPE_RICH_TEXT_EDITOR);
   g_type_ensure (STAMP_TYPE_DATE_TIME_PICKER);
 
-  gtk_widget_class_set_template_from_resource (widget_class, "/org/tabos/stamp/stamp-preferences-out-of-office.ui");
+  gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/stamp-preferences-out-of-office.ui");
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesOutOfOffice, oof_state);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesOutOfOffice, oof_audience);
   gtk_widget_class_bind_template_child (widget_class, StampPreferencesOutOfOffice, oof_start);

@@ -2,11 +2,11 @@
 Name=Stamp
 Comment=Send and receive mail
 Exec=stamp %U
-Icon=org.tabos.stamp
+Icon=com.oculusdesktop.stamp
 Terminal=false
 Type=Application
 MimeType=x-scheme-handler/mailto;
-Categories=GNOME;GTK;Office;Email;Calendar;ContactManagement;
+Categories=GTK;Office;Email;Calendar;ContactManagement;
 Keywords=GTK;Mail;Contacts;Calendar;Meeting;Appointment;
 StartupNotify=true
 X-GNOME-UsesNotifications=true

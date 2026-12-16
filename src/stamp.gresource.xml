@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/org/tabos/stamp">
+  <gresource prefix="/com/oculusdesktop/stamp">
     <file preprocess="xml-stripblanks">shortcuts-dialog.ui</file>
     <file preprocess="xml-stripblanks">stamp-preferences.ui</file>
     <file preprocess="xml-stripblanks">stamp-preferences-account.ui</file>
@@ -51,7 +51,8 @@
     <file preprocess="xml-stripblanks" alias="icons/scalable/actions/top-symbolic.svg">resources/icons/scalable/actions/top-symbolic.svg</file>
     <file preprocess="xml-stripblanks" alias="icons/scalable/actions/sort-order-symbolic.svg">resources/icons/scalable/actions/sort-order-symbolic.svg</file>
     <file>sounds/incoming.wav</file>
-    <file>style.css</file>
+    <file>Application.css</file>
+    <file>styles/stamp-elementary.css</file>
     <file>styles/stamp-shared.css</file>
     <file>styles/stamp-folder-row.css</file>
     <file>styles/stamp-conversation-row.css</file>
@@ -69,6 +70,6 @@
     <file>styles/stamp-signatures.css</file>
     <file>styles/stamp-window.css</file>
     <file>styles/stamp-webview.css</file>
-    <file alias="org.tabos.stamp.metainfo.xml">../data/org.tabos.stamp.metainfo.xml</file>
+    <file alias="com.oculusdesktop.stamp.metainfo.xml">../data/com.oculusdesktop.stamp.metainfo.xml</file>
   </gresource>
 </gresources>

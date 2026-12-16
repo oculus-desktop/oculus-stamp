@@ -3,6 +3,8 @@ using Adw 1;
 
 template $StampHeaderBar: Adw.Bin {
   child: Adw.HeaderBar {
+    show-title: false;
+
     [start]
     Adw.Spinner spinner {
       visible: false;
@@ -11,9 +13,13 @@ template $StampHeaderBar: Adw.Bin {
     [end]
     MenuButton {
       primary: true;
-      icon-name: "open-menu-symbolic";
+      icon-name: "open-menu";
       menu-model: primary_menu;
       tooltip-text: _("Menu");
+
+      styles [
+        "large-icons",
+      ]
 
       accessibility {
         label: _("Menu");
@@ -41,10 +47,6 @@ menu primary_menu {
       action: "app.shortcuts";
     }
 
-    item {
-      label: _("_About Stamp");
-      action: 'app.about';
-    }
   }
 
   section {
