@@ -112,7 +112,7 @@ viewswitcherbar actionbar > revealer > box {
   background-image: none;
 }
 
-/* libadwaita marks a tab holding a count with "badge", which elementary draws as a red disc */
+/* libadwaita marks the tab holding a count with "badge", which would draw the whole icon as one */
 viewswitcher indicatorbin.badge {
   color: inherit;
   text-shadow: none;
@@ -122,20 +122,31 @@ viewswitcher indicatorbin.badge {
   padding: 0;
 }
 
-/* The unread count on the Mail tab; Adwaita's stylesheet draws this otherwise */
+/* The unread count, drawn like a badge on the Dock and sat on the icon's corner */
 viewswitcher indicatorbin > indicator {
-  min-width: 1.4em;
-  min-height: 1.4em;
-  border-radius: 999px;
-  background: @accent_color_500;
+  min-width: 16px;
+  min-height: 16px;
+  border-radius: 99px;
+  border: 1px solid #a10705;
+  background-image: linear-gradient(to bottom, #ed5353, #c6262e);
+  box-shadow:
+    inset 0 1px 0 0 alpha(white, 0.25),
+    0 1px 2px alpha(black, 0.3);
   color: white;
-  font-size: 0.8em;
-  font-weight: bold;
+  font-size: 0.75em;
+  font-weight: 700;
+  text-shadow: 0 1px 1px #7a0000;
+}
+
+viewswitcher indicatorbin > indicator > label {
+  padding: 0 3px;
+  margin: 0;
+  min-width: 0;
 }
 
 viewswitcher indicatorbin > mask,
 viewswitcher indicatorbin > indicator {
-  transform: translate(16px, 0);
+  transform: translate(8px, -1px);
 }
 
 /* The composer's address and subject fields */
