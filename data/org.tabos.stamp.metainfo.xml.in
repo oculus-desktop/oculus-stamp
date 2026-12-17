@@ -64,6 +64,19 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.6.1" date="2026-12-17">
+      <description>
+        <p>Bug fix release</p>
+        <ul>
+          <li>Fix the PIN dialog in the composer not being modal</li>
+          <li>Filter S/MIME CA certificates from the key list</li>
+          <li>Hide the vertical mail view preference</li>
+          <li>Refresh the design of the meeting section in messages</li>
+          <li>Show star and flag icons only for starred and flagged mails</li>
+          <li>Update screenshot links</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-12-13">
       <description>
         <p>First official release of Stamp</p>
