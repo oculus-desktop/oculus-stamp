@@ -39,12 +39,28 @@
   </branding>
   <screenshots>
     <screenshot type="default">
-      <image>https://www.tabos.org/stamp/stamp1.png</image>
-      <caption>Overview</caption>
+      <image>https://www.tabos.org/screenshots/stamp/01.png</image>
+      <caption>Overview Light</caption>
     </screenshot>
     <screenshot>
-      <image>https://www.tabos.org/stamp/stamp2.png</image>
-      <caption>Mail</caption>
+      <image>https://www.tabos.org/screenshots/stamp/02.png</image>
+      <caption>Overview Dark</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://www.tabos.org/screenshots/stamp/03.png</image>
+      <caption>Contacts</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://www.tabos.org/screenshots/stamp/04.png</image>
+      <caption>Composer</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://www.tabos.org/screenshots/stamp/05.png</image>
+      <caption>Conversation List</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://www.tabos.org/screenshots/stamp/06.png</image>
+      <caption>Message List</caption>
     </screenshot>
   </screenshots>
   <releases>
