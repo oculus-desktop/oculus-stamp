@@ -67,6 +67,7 @@ row.card.expanded .message-list-item-clickable {
 }
 
 .meeting-section {
-  background-color: alpha(var(--accent-bg-color), 0.06);
-  padding: 12px;
+  padding-left: 12px;
+  padding-right: 12px;
+  padding-bottom: 12px;
 }
