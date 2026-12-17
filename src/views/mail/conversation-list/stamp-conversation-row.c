@@ -671,27 +671,6 @@ transform_priority_to (GBinding     *binding,
   return TRUE;
 }
 
-static gboolean
-transform_flagged_to (GBinding     *binding,
-                      const GValue *from_value,
-                      GValue       *to_value,
-                      gpointer      user_data)
-{
-  gint flagged = g_value_get_boolean (from_value);
-
-  g_autoptr (GObject) target = g_binding_dup_target (binding);
-
-  if (flagged)
-    g_value_set_static_string (to_value, "starred-symbolic");
-  else
-    g_value_set_static_string (to_value, "non-starred-symbolic");
-
-  if (GTK_IS_WIDGET (target))
-    gtk_widget_set_tooltip_text (GTK_WIDGET (target), flagged ? _("Flagged") : _("Not flagged"));
-
-  return TRUE;
-}
-
 static void
 set_date (StampConversationRow *self,
           gulong                date)
@@ -903,7 +882,7 @@ stamp_conversation_row_bind_mail (StampConversationRow  *self,
 
   add_binding (self, g_object_bind_property (item, "unread", self, "unread", G_BINDING_SYNC_CREATE));
   add_binding (self, g_object_bind_property_full (item, "priority", self->priority_icon, "icon-name", G_BINDING_SYNC_CREATE, transform_priority_to, NULL, self, NULL));
-  add_binding (self, g_object_bind_property_full (item, "flagged", self->flagged_icon, "icon-name", G_BINDING_SYNC_CREATE, transform_flagged_to, NULL, self, NULL));
+  add_binding (self, g_object_bind_property (item, "flagged", self->flagged_icon, "visible", G_BINDING_SYNC_CREATE));
   add_binding (self, g_object_bind_property (item, "answered", self->reply_icon, "visible", G_BINDING_SYNC_CREATE));
   add_binding (self, g_object_bind_property (item, "forwarded", self->forwarded_icon, "visible", G_BINDING_SYNC_CREATE));
   add_binding (self, g_object_bind_property_full (item, "labels", self->labels, "visible", G_BINDING_SYNC_CREATE, transfer_labels_to_box, NULL, self, NULL));
