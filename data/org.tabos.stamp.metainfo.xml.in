@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>org.tabos.stamp</id>
   <metadata_license>CC0-1.0</metadata_license>
@@ -42,8 +43,8 @@
   </supports>
   <content_rating type="oars-1.1" />
   <branding>
-    <color type="primary" scheme_preference="light">#ff00ff</color>
-    <color type="primary" scheme_preference="dark">#993d3d</color>
+    <color type="primary" scheme_preference="light">#ffe0bd</color>
+    <color type="primary" scheme_preference="dark">#2b5f8a</color>
   </branding>
   <screenshots>
     <screenshot type="default">
