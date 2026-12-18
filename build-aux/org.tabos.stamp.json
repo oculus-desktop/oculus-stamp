@@ -19,7 +19,7 @@
     "--talk-name=org.gnome.evolution.dataserver.Calendar8",
     "--talk-name=org.gnome.evolution.dataserver.Sources5",
     "--talk-name=org.gnome.evolution.dataserver.Subprocess.Backend",
-    "--talk-name=org.freedesktop.Flatpak",
+    "--talk-name=org.gnome.Settings",
     "--filesystem=~/.pki/nssdb:rw",
     "--filesystem=~/.cache/evolution:rw",
     "--filesystem=~/.config/evolution:rw",
