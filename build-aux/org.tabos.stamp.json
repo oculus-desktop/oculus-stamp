@@ -21,10 +21,9 @@
     "--talk-name=org.gnome.evolution.dataserver.Subprocess.Backend",
     "--talk-name=org.gnome.Settings",
     "--filesystem=~/.pki/nssdb:rw",
-    "--filesystem=~/.cache/evolution:rw",
+    "--filesystem=~/.cache/evolution:ro",
     "--filesystem=~/.gnupg:rw",
-    "--filesystem=xdg-run/gnupg",
-    "--filesystem=xdg-run/p11-kit/pkcs11"
+    "--filesystem=xdg-run/gnupg"
   ],
   "cleanup": [
     "/include",
