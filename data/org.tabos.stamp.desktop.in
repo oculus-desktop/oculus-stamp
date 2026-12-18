@@ -10,6 +10,7 @@ Categories=GNOME;GTK;Office;Email;Calendar;ContactManagement;
 Keywords=GTK;Mail;Contacts;Calendar;Meeting;Appointment;
 StartupNotify=true
 X-GNOME-UsesNotifications=true
+X-Purism-FormFactor=Workstation;Mobile;
 Actions=Compose;
 
 [Desktop Action Compose]
