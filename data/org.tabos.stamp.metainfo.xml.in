@@ -73,6 +73,18 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.6.2" date="2026-12-18">
+      <description>
+        <p>Mobile support and a tighter sandbox</p>
+        <ul>
+          <li>Announce support for mobile devices and touch input</li>
+          <li>Reduce the Flatpak permissions and drop the ability to run commands on the host</li>
+          <li>Open the online accounts settings via D-Bus in the Flatpak</li>
+          <li>Update the branding colors</li>
+          <li>Disable the development style by default</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.1" date="2026-12-17">
       <description>
         <p>Bug fix release</p>
