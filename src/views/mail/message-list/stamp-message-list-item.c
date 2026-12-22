@@ -364,6 +364,64 @@ lookup_meeting_response (StampMessageListItem *self,
   g_task_run_in_thread (task, lookup_meeting_response_thread);
 }
 
+/* The banner gives the verdict in words; what gpg or NSS printed is behind "Show" */
+static void
+show_signature (StampMessageListItem *self,
+                StampMimeSignature   *signature)
+{
+  g_autoptr (GString) signers = g_string_new ("");
+  g_autoptr (GString) details = g_string_new ("");
+  g_autofree char *title = NULL;
+  const char *signer = NULL;
+
+  for (GList *iter = signature->signers; iter && iter->data; iter = g_list_next (iter)) {
+    StampMimeSignerInfo *info = iter->data;
+    const char *name = info->name && *info->name ? info->name : info->email;
+
+    if (!name || !*name)
+      continue;
+
+    if (!signer)
+      signer = name;
+
+    if (info->email && *info->email && g_strcmp0 (name, info->email) != 0)
+      g_string_append_printf (signers, "%s <%s>\n", name, info->email);
+    else
+      g_string_append_printf (signers, "%s\n", name);
+  }
+
+  switch (signature->status) {
+    case STAMP_MIME_SIGNATURE_GOOD:
+      /* TRANSLATORS: %s is the name of the person who signed the message */
+      title = signer ? g_strdup_printf (_("Signed by %s"), signer) : g_strdup (_("Valid signature"));
+      break;
+    case STAMP_MIME_SIGNATURE_BAD:
+      title = g_strdup (_("Bad signature: this message cannot be trusted"));
+      gtk_widget_add_css_class (self->signature_banner, "signature-bad");
+      break;
+    case STAMP_MIME_SIGNATURE_NONE:
+    case STAMP_MIME_SIGNATURE_UNKNOWN:
+    default:
+      title = g_strdup (_("Signature could not be verified"));
+      break;
+  }
+
+  g_string_append (details, signers->str);
+  if (signature->description) {
+    if (details->len)
+      g_string_append_c (details, '\n');
+    g_string_append (details, signature->description);
+  }
+
+  g_set_str (&self->signature_details, details->str);
+
+  /* A signer's name comes from the sender, so it is not markup */
+  adw_banner_set_use_markup (ADW_BANNER (self->signature_banner), FALSE);
+  adw_banner_set_title (ADW_BANNER (self->signature_banner), title);
+  adw_banner_set_button_label (ADW_BANNER (self->signature_banner), details->len ? _("Show") : NULL);
+  adw_banner_set_revealed (ADW_BANNER (self->signature_banner), TRUE);
+}
+
 static void
 open_message (StampMessageListItem *self,
               CamelMimeMessage     *message,
@@ -433,26 +491,8 @@ open_message (StampMessageListItem *self,
   if (signatures) {
     StampMimeSignature *signature = signatures->data;
 
-    if (signature->status != STAMP_MIME_SIGNATURE_NONE) {
-      g_autofree char *tmp = NULL;
-
-      if (signature->description) {
-        g_autoptr (GString) str = g_string_new ("");
-
-        tmp = g_strdup (signature->description);
-        g_strdelimit (tmp, "\r\n", ' ');
-        adw_banner_set_title (ADW_BANNER (self->signature_banner), g_strstrip (tmp));
-        adw_banner_set_revealed (ADW_BANNER (self->signature_banner), TRUE);
-
-        for (GList *iter = signature->signers; iter && iter->data; iter = g_list_next (iter)) {
-          StampMimeSignerInfo *info = iter->data;
-
-          g_string_append_printf (str, "%s <%s>\n", info->name, info->email);
-        }
-
-        self->signature_details = g_strdup (str->str);
-      }
-    }
+    if (signature->status != STAMP_MIME_SIGNATURE_NONE)
+      show_signature (self, signature);
   }
 
   update_encryption_banner (self, encryptions);

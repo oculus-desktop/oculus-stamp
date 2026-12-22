@@ -13,6 +13,29 @@
   margin-right: -2px;
 }
 
+/* A forged or altered message must not look like any other */
+.message-header-banner.signature-bad > revealer > widget {
+  background-color: @error_color;
+}
+
+.message-header-banner.signature-bad > revealer > widget > label {
+  color: white;
+  text-shadow: none;
+  font-weight: bold;
+}
+
+/* The usual button colors disappear on the warning */
+.message-header-banner.signature-bad button {
+  background: transparent;
+  border: 1px solid alpha(white, .7);
+  box-shadow: none;
+}
+
+.message-header-banner.signature-bad button > label {
+  color: white;
+  text-shadow: none;
+}
+
 .message-header-external-pill {
   background-color: alpha(currentColor, .1);
   font-size: .9em;

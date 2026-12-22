@@ -186,3 +186,16 @@ viewswitcher indicatorbin > indicator {
 .contact-details list.content box.prefixes {
   margin-right: 12px;
 }
+
+/* The stylesheet pads AdwMessageDialog but not AdwAlertDialog */
+dialog.alert .message-area {
+  padding: 24px 24px 18px;
+}
+
+dialog.alert .message-area .heading-bin {
+  margin-bottom: 9px;
+}
+
+dialog.alert .response-area {
+  padding: 0 12px 12px;
+}
