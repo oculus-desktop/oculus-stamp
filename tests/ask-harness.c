@@ -23,9 +23,10 @@
  *   ASK_MODE    conversation | message | reply         (reader)
  *   ASK_Q       the question to ask once the window is up
  *   ASK_SHOT    file.png[,seconds]  save the window after that many seconds (default 4) and quit
- *   ASK_ACCEPT  press the accept button before the picture is taken
- *   ASK_ITEMS   press "Find" (dates and tasks) at once; with ASK_ADD=1 also every "Add to ..." button, then list what
- *               Evolution Data Server holds ("calendar: …", "tasks: …"). Needs a session bus with the services.
+ *   ASK_ACCEPT  decide the first N cards the model makes (N is this value, 1 if it is not a number) the way a person does,
+ *               with a ticket from the panel's own gate: Accept on a suggestion, Allow on an action. Later cards are left.
+ *   ASK_ITEMS   ask the "Dates and tasks" question at once (with ASK_Q as its text); with ASK_ADD=1 then list what Evolution
+ *               Data Server holds ("calendar: …", "tasks: …"). Needs a session bus with the services.
  * It prints what happened ("reply-drafted: …", "body: …", "visible: …") for the test script to check. */
 
 #include <adwaita.h>
@@ -33,6 +34,7 @@
 #include <marble-7.h>
 #include <libecal/libecal.h>
 
+#include "stamp-ask-items.h"
 #include "stamp-ask-reader.h"
 #include "stamp-ask-text.h"
 #include "stamp-ask-writer.h"
@@ -65,24 +67,11 @@ source (gboolean          latest_only,
   const gchar *last[] = { second, NULL };
   g_autofree gchar *text = stamp_ask_join_messages (latest_only ? last : both);
 
-  done (text, done_data);
-}
+  {
+    const gchar *known[] = { "Mallory", "m@example.net", "Ana", "ana@example.com", NULL };
 
-static GtkWidget *
-find_button (GtkWidget   *widget,
-             const gchar *label)
-{
-  if (GTK_IS_BUTTON (widget) && g_strcmp0 (gtk_button_get_label (GTK_BUTTON (widget)), label) == 0 && gtk_widget_get_visible (widget))
-    return widget;
-
-  for (GtkWidget *child = gtk_widget_get_first_child (widget); child; child = gtk_widget_get_next_sibling (child)) {
-    GtkWidget *found = find_button (child, label);
-
-    if (found)
-      return found;
+    done (text, "Mallory <m@example.net>", "Invoice 4471 overdue", known, done_data);
   }
-
-  return NULL;
 }
 
 static void
@@ -94,41 +83,6 @@ on_reply_drafted (StampAskReader *self,
 }
 
 static ESourceRegistry *registry;
-
-static gboolean
-press_first (GtkWidget   *widget,
-             const gchar *label)
-{
-  if (GTK_IS_BUTTON (widget) && g_strcmp0 (gtk_button_get_label (GTK_BUTTON (widget)), label) == 0 &&
-      gtk_widget_get_visible (widget) && gtk_widget_get_sensitive (widget)) {
-    gtk_widget_activate (widget);
-    return TRUE;
-  }
-
-  for (GtkWidget *child = gtk_widget_get_first_child (widget); child; child = gtk_widget_get_next_sibling (child)) {
-    if (press_first (child, label))
-      return TRUE;
-  }
-
-  return FALSE;
-}
-
-static gboolean
-press_find (gpointer user_data)
-{
-  press_first (window, "Find");
-  return G_SOURCE_REMOVE;
-}
-
-static gboolean
-press_add (gpointer user_data)
-{
-  /* Only the first event and the first task: the third item (the one the mail told the model to add) is left alone, and
-   * nothing is added unless its own button is pressed */
-  press_first (window, "Add to Calendar");
-  press_first (window, "Add to Tasks");
-  return G_SOURCE_REMOVE;
-}
 
 static void
 list_store (const gchar *label,
@@ -160,17 +114,65 @@ report_store (gpointer user_data)
   return G_SOURCE_REMOVE;
 }
 
-static gboolean
-press_accept (gpointer user_data)
+/* Deciding cards. The panel's own gate gives the ticket, as a click on the card would; nothing else makes one. */
+static gint cards_left;
+static gint cards_seen;
+
+static void
+on_accepted_call (GObject      *source,
+                  GAsyncResult *res,
+                  gpointer      user_data)
 {
-  GtkWidget *button = find_button (window, g_getenv ("ASK_SCENE") && g_str_equal (g_getenv ("ASK_SCENE"), "writer") ? "Insert" : "Open Reply");
+  g_autoptr (GError) error = NULL;
 
-  if (button)
-    gtk_widget_activate (button);
-  else
-    g_print ("accept: no button\n");
+  marble_pending_call_accept_finish (MARBLE_PENDING_CALL (source), res, &error);
+  g_print ("card %s: %s\n", (gchar *) user_data, error ? error->message : "accepted");
+  g_free (user_data);
+}
 
-  return G_SOURCE_REMOVE;
+static void
+decide_later (gpointer user_data)
+{
+  g_autoptr (MarblePendingCall) call = user_data;
+  MarbleToolRunner *runner = g_object_get_data (G_OBJECT (call), "runner");
+
+  marble_pending_call_accept (call, marble_human_gate_grant (marble_tool_runner_get_gate (runner), marble_pending_call_get_id (call)),
+                              on_accepted_call, g_strdup (marble_pending_call_get_title (call)));
+}
+
+static void
+on_call_changed (MarblePendingCall *call,
+                 gpointer           user_data)
+{
+  MarbleToolRunner *runner = user_data;
+  MarbleCallState state = marble_pending_call_get_state (call);
+
+  g_print ("call: %s state=%d %s\n", marble_pending_call_get_title (call), (int) state, marble_pending_call_get_reason (call));
+
+  if ((state != MARBLE_CALL_STATE_ASKING && state != MARBLE_CALL_STATE_PREPARED) || g_object_get_data (G_OBJECT (call), "decided"))
+    return;
+
+  g_object_set_data (G_OBJECT (call), "decided", GINT_TO_POINTER (1));
+  g_print ("card: %s\n", marble_pending_call_get_title (call));
+  g_print ("card detail: %s\n", marble_pending_call_get_detail (call));
+  g_print ("card always-allow: %d\n", marble_pending_call_get_offer_always_allow (call));
+  if (cards_left <= 0)
+    return;
+
+  cards_left--;
+  /* Later, as a person's click is: the card is not decided inside the signal that announces it */
+  g_object_set_data (G_OBJECT (call), "runner", runner);
+  g_idle_add_once (decide_later, g_object_ref (call));
+}
+
+static void
+on_card (MarbleToolRunner *runner,
+         MarblePendingCall *call,
+         gpointer           user_data)
+{
+  cards_seen++;
+  g_signal_connect (call, "changed", G_CALLBACK (on_call_changed), runner);
+  on_call_changed (call, runner);
 }
 
 static void
@@ -223,7 +225,16 @@ ask (gpointer user_data)
   const gchar *mode = g_getenv ("ASK_MODE");
   gboolean takeable = !g_str_equal (g_getenv ("ASK_SCENE") ? g_getenv ("ASK_SCENE") : "reader", "reader") || (mode && g_str_equal (mode, "reply"));
 
-  if (question)
+  if (marble_ask_panel_get_tools (panel)) {
+    cards_left = g_getenv ("ASK_ACCEPT") ? (gint) g_ascii_strtoll (g_getenv ("ASK_ACCEPT"), NULL, 10) : 0;
+    if (g_getenv ("ASK_ACCEPT") && cards_left < 1)
+      cards_left = 1;
+    g_signal_connect (marble_ask_panel_get_tools (panel), "card", G_CALLBACK (on_card), NULL);
+  }
+
+  if (g_getenv ("ASK_ITEMS"))
+    marble_ask_panel_ask (panel, question ? question : "Find the dates and tasks in these messages and add each one.", FALSE, STAMP_ASK_ITEMS_PROMPT, NULL);
+  else if (question)
     marble_ask_panel_ask (panel, question, takeable, NULL, NULL);
 
   return G_SOURCE_REMOVE;
@@ -333,18 +344,13 @@ on_activate (GApplication *app,
     if (!registry)
       g_print ("registry: %s\n", error->message);
     stamp_ask_reader_set_registry (STAMP_ASK_READER (reader), registry);
-    g_timeout_add (2500, press_find, NULL);
-    if (g_getenv ("ASK_ADD")) {
-      g_timeout_add (5000, press_add, NULL);
-      g_timeout_add (7000, report_store, NULL);
-    }
+    if (g_getenv ("ASK_ADD"))
+      g_timeout_add (seconds * 1000 - 1500, report_store, NULL);
   }
   g_timeout_add (2500, ask, NULL);
   g_timeout_add (1800, report_visibility, NULL);
-  if (g_getenv ("ASK_ACCEPT")) {
-    g_timeout_add (seconds * 1000 - 1500, press_accept, NULL);
+  if (g_getenv ("ASK_ACCEPT"))
     g_timeout_add (seconds * 1000 - 700, read_body, NULL);
-  }
   if (shot_args && shot_args[0])
     g_timeout_add (seconds * 1000, shoot, g_strdup (shot_args[0]));
 }

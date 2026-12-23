@@ -20,7 +20,7 @@
 #include "stamp-ask-items.h"
 
 #include <glib/gi18n.h>
-#include <json-glib/json-glib.h>
+#include <gio/gio.h>
 #include <string.h>
 
 void
@@ -96,114 +96,53 @@ parse_date (const gchar *text,
   return item->year >= 1970 && item->year <= 2200 && g_date_valid_dmy (item->day, item->month, item->year);
 }
 
-static gboolean
-parse_time (const gchar *text,
-            StampAskItem *item)
+StampAskItem *
+stamp_ask_item_new (StampAskItemKind   kind,
+                    const gchar       *title,
+                    const gchar       *when,
+                    GError           **error)
 {
-  if (!text || strlen (text) != 5 || text[2] != ':')
-    return FALSE;
+  g_autoptr (StampAskItem) item = g_new0 (StampAskItem, 1);
 
-  if (!parse_digits (text, 2, &item->hour) || !parse_digits (text + 3, 2, &item->minute))
-    return FALSE;
-
-  return item->hour < 24 && item->minute < 60;
-}
-
-static const gchar *
-member_string (JsonObject *object,
-               const gchar *name)
-{
-  JsonNode *node = json_object_get_member (object, name);
-
-  if (!node || json_node_get_node_type (node) != JSON_NODE_VALUE || json_node_get_value_type (node) != G_TYPE_STRING)
+  item->kind = kind;
+  item->title = clean_title (title);
+  if (!*item->title) {
+    g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("It has no title."));
     return NULL;
-
-  return json_node_get_string (node);
-}
-
-GPtrArray *
-stamp_ask_items_parse (const gchar *reply)
-{
-  GPtrArray *items = g_ptr_array_new_with_free_func ((GDestroyNotify) stamp_ask_item_free);
-  g_autoptr (JsonParser) parser = json_parser_new ();
-  g_autofree gchar *slice = NULL;
-  const gchar *start;
-  const gchar *end;
-  JsonNode *root;
-  JsonArray *array;
-
-  if (!reply)
-    return items;
-
-  start = strchr (reply, '[');
-  end = strrchr (reply, ']');
-  if (!start || !end || end < start)
-    return items;
-
-  slice = g_strndup (start, end - start + 1);
-  if (!json_parser_load_from_data (parser, slice, -1, NULL))
-    return items;
-
-  root = json_parser_get_root (parser);
-  if (!root || json_node_get_node_type (root) != JSON_NODE_ARRAY)
-    return items;
-
-  array = json_node_get_array (root);
-  for (guint i = 0; i < json_array_get_length (array) && items->len < STAMP_ASK_MAX_ITEMS; i++) {
-    JsonNode *node = json_array_get_element (array, i);
-    JsonObject *object;
-    const gchar *kind;
-    const gchar *date;
-    const gchar *time;
-    StampAskItem *item;
-
-    if (json_node_get_node_type (node) != JSON_NODE_OBJECT)
-      continue;
-
-    object = json_node_get_object (node);
-    kind = member_string (object, "kind");
-    date = member_string (object, "date");
-    time = member_string (object, "time");
-
-    item = g_new0 (StampAskItem, 1);
-    if (g_strcmp0 (kind, "event") == 0)
-      item->kind = STAMP_ASK_ITEM_EVENT;
-    else if (g_strcmp0 (kind, "task") == 0)
-      item->kind = STAMP_ASK_ITEM_TASK;
-    else {
-      stamp_ask_item_free (item);
-      continue;
-    }
-
-    item->title = clean_title (member_string (object, "title"));
-    item->has_date = parse_date (date, item);
-    item->has_time = item->has_date && parse_time (time, item);
-
-    /* An event is something at a date; a title is needed for anything */
-    if (!*item->title || (item->kind == STAMP_ASK_ITEM_EVENT && !item->has_date)) {
-      stamp_ask_item_free (item);
-      continue;
-    }
-
-    g_ptr_array_add (items, item);
   }
 
-  return items;
-}
+  if (when && *when) {
+    if (strlen (when) == 10) {
+      item->has_date = parse_date (when, item);
+    } else {
+      g_autoptr (GTimeZone) local = g_time_zone_new_local ();
+      /* The model often leaves out the seconds */
+      g_autofree gchar *full = (strlen (when) == 16 && when[10] == 'T') ? g_strconcat (when, ":00", NULL) : g_strdup (when);
+      g_autoptr (GDateTime) moment = g_date_time_new_from_iso8601 (full, local);
+      g_autoptr (GDateTime) here = moment ? g_date_time_to_local (moment) : NULL;
 
-gchar *
-stamp_ask_item_describe_when (const StampAskItem *item)
-{
-  g_autoptr (GDateTime) when = NULL;
+      if (here && g_date_time_get_year (here) >= 1970 && g_date_time_get_year (here) <= 2200) {
+        item->has_date = TRUE;
+        item->has_time = TRUE;
+        item->year = g_date_time_get_year (here);
+        item->month = g_date_time_get_month (here);
+        item->day = g_date_time_get_day_of_month (here);
+        item->hour = g_date_time_get_hour (here);
+        item->minute = g_date_time_get_minute (here);
+      }
+    }
+    if (!item->has_date) {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("“%s” is not a date or time."), when);
+      return NULL;
+    }
+  }
 
-  if (!item->has_date)
-    return g_strdup ("");
+  if (kind == STAMP_ASK_ITEM_EVENT && !item->has_date) {
+    g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("An event needs a date."));
+    return NULL;
+  }
 
-  when = g_date_time_new_local (item->year, item->month, item->day, item->has_time ? item->hour : 0, item->has_time ? item->minute : 0, 0);
-  if (!when)
-    return g_strdup ("");
-
-  return item->has_time ? g_date_time_format (when, "%a %-e %b %Y, %H:%M") : g_date_time_format (when, "%a %-e %b %Y");
+  return g_steal_pointer (&item);
 }
 
 static gchar *

@@ -29,8 +29,13 @@ G_BEGIN_DECLS
 
 G_DECLARE_FINAL_TYPE (StampAskReader, stamp_ask_reader, STAMP, ASK_READER, GtkBox)
 
-typedef void (*StampAskTextDone) (const gchar *text,
-                                  gpointer     user_data);
+/* `from` and `subject` are the newest message's, and `known` (NULL-terminated, or NULL) the names and addresses in the headers
+ * of the messages: what the program knows, not what the text says. */
+typedef void (*StampAskTextDone) (const gchar         *text,
+                                  const gchar         *from,
+                                  const gchar         *subject,
+                                  const gchar * const *known,
+                                  gpointer             user_data);
 
 /* Gives the panel the text it is asked about, when the person asks and not before. `latest_only` is for the question
  * about one message; otherwise it is the whole conversation. The text can be handed over later (it is read from the

@@ -1,4 +1,4 @@
-project('Stamp', 'c',
+project('Stamp', 'c', 'vala',
           version: '0.6.2',
     meson_version: '>= 1.0.0',
   default_options: [ 'warning_level=2', 'werror=false', 'c_std=gnu11', ],
@@ -99,6 +99,14 @@ foreach arg: test_c_args
   endif
 endforeach
 add_project_arguments(project_c_args, language: 'c')
+
+# Every model action is a Marble tool (ADR 0041): this fails when app code reacts to model output outside Marble's tool layer.
+# It is skipped where the Marble lint is not installed.
+no_app_actions = find_program('check-no-app-actions', required: false)
+if no_app_actions.found()
+  test('no-app-actions', no_app_actions, args: [meson.project_source_root() / 'src'],
+       workdir: meson.project_source_root(), suite: 'lint')
+endif
 
 subdir('data')
 subdir('src')

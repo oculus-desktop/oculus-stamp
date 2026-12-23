@@ -38,4 +38,13 @@ void stamp_ask_item_add_async (ESourceRegistry    *registry,
 gchar *stamp_ask_item_add_finish (GAsyncResult  *result,
                                   GError       **error);
 
+void stamp_ask_item_remove_async (ESourceRegistry    *registry,
+                                  const gchar        *id,
+                                  GCancellable       *cancellable,
+                                  GAsyncReadyCallback callback,
+                                  gpointer            user_data);
+
+gboolean stamp_ask_item_remove_finish (GAsyncResult  *result,
+                                       GError       **error);
+
 G_END_DECLS

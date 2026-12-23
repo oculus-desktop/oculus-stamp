@@ -24,6 +24,7 @@
 #include <jsc/jsc.h>
 
 #include "stamp-ask-text.h"
+#include "stamp-ask-tools.h"
 
 struct _StampAskWriter {
   GtkBox parent_instance;
@@ -100,6 +101,10 @@ on_context (MarbleAskPanelContextDone done,
   request->done_target = done_target;
 
   self->asked_about_selection = marble_ask_panel_get_needs_selection (self->panel);
+  /* A plain answer becomes a suggestion for the selection, or for the message when it is not about the selection */
+  marble_ask_panel_set_draft_tool (self->panel, self->asked_about_selection ? "document.replace_selection" : "document.insert");
+  /* The selection is the person's own words; the message they are answering is someone else's text */
+  marble_ask_panel_set_context_source (self->panel, self->asked_about_selection ? NULL : "the message you are replying to");
   g_clear_pointer (&self->asked_selection, g_free);
 
   if (!web_view) {
@@ -133,10 +138,24 @@ put_in_message (StampAskWriter *self,
   stamp_web_view_execute_editor_command (web_view, "insertHTML", html);
 }
 
+/* What Marble's document tools do when the person accepts a suggestion on its card (the card is the only way here). The text is
+ * only put in the message if it is still for the words the question was about. */
 typedef struct {
   StampAskWriter *self;
   gchar *text;
+  StampAskDoneFunc done;
+  gpointer done_target;
 } Suggestion;
+
+static void
+suggestion_finish (Suggestion *suggestion,
+                   gboolean    ok)
+{
+  suggestion->done (ok, suggestion->done_target);
+  g_object_unref (suggestion->self);
+  g_free (suggestion->text);
+  g_free (suggestion);
+}
 
 static void
 on_selection_checked (GObject      *source,
@@ -151,39 +170,56 @@ on_selection_checked (GObject      *source,
   if (value && jsc_value_is_string (value))
     now = jsc_value_to_string (value);
 
-  if (g_strcmp0 (now ? now : "", self->asked_selection ? self->asked_selection : "") != 0)
+  if (g_strcmp0 (now ? now : "", self->asked_selection ? self->asked_selection : "") != 0) {
     marble_ask_panel_notice (self->panel, _("The selection changed, so the suggestion was not used. Ask again."));
-  else
-    put_in_message (self, suggestion->text);
+    suggestion_finish (suggestion, FALSE);
+    return;
+  }
 
-  g_object_unref (self);
-  g_free (suggestion->text);
-  g_free (suggestion);
+  put_in_message (self, suggestion->text);
+  suggestion_finish (suggestion, TRUE);
 }
 
 static void
-on_accepted (MarbleAskPanel *panel,
-             const gchar    *text,
-             gpointer        user_data)
+replace_selection (const gchar      *text,
+                   StampAskDoneFunc  done,
+                   gpointer          done_target,
+                   gpointer          user_data)
 {
   StampAskWriter *self = STAMP_ASK_WRITER (user_data);
   g_autoptr (StampWebView) web_view = g_weak_ref_get (&self->web_view);
   Suggestion *suggestion;
 
-  if (!web_view)
-    return;
-
-  if (!self->asked_about_selection) {
-    put_in_message (self, text);
+  if (!web_view) {
+    done (FALSE, done_target);
     return;
   }
 
-  /* If they changed the selection since asking, it is not applied, because it would land on something else */
   suggestion = g_new0 (Suggestion, 1);
   suggestion->self = g_object_ref (self);
   suggestion->text = g_strdup (text);
+  suggestion->done = done;
+  suggestion->done_target = done_target;
   webkit_web_view_evaluate_javascript (WEBKIT_WEB_VIEW (web_view), "(window.getSelection() || '').toString();", -1,
                                        NULL, NULL, NULL, on_selection_checked, suggestion);
+}
+
+static void
+insert_text (const gchar      *text,
+             StampAskDoneFunc  done,
+             gpointer          done_target,
+             gpointer          user_data)
+{
+  StampAskWriter *self = STAMP_ASK_WRITER (user_data);
+  g_autoptr (StampWebView) web_view = g_weak_ref_get (&self->web_view);
+
+  if (!web_view) {
+    done (FALSE, done_target);
+    return;
+  }
+
+  put_in_message (self, text);
+  done (TRUE, done_target);
 }
 
 MarbleAskPanel *
@@ -223,7 +259,6 @@ stamp_ask_writer_init (StampAskWriter *self)
   /* The panel hides itself when AI is off */
   self->panel = marble_ask_panel_new ();
   marble_ask_panel_set_hint (self->panel, _("Ask about your message…"));
-  marble_ask_panel_set_accept_label (self->panel, _("Insert"));
   marble_ask_panel_set_needs_context (self->panel, TRUE);
   marble_ask_panel_set_no_context_message (self->panel, _("Select the text you want to change first."));
   marble_ask_panel_set_system_prompt (self->panel, STAMP_ASK_REWRITE_PROMPT);
@@ -236,7 +271,10 @@ stamp_ask_writer_init (StampAskWriter *self)
                                   _("Write a short, polite reply to the message above."), TRUE,
                                   STAMP_ASK_COMPOSE_PROMPT, &needs);
   marble_ask_panel_set_context_func (self->panel, on_context, self);
-  g_signal_connect (self->panel, "accepted", G_CALLBACK (on_accepted), self);
+  /* Marble's document tools, with only the two Stamp can do: the suggestion is a card, and Accept is on the card. Self is
+   * kept by the registry's functions only as long as the panel lives. */
+  marble_ask_panel_use_tools (self->panel, stamp_ask_tools_for_writer (replace_selection, self, NULL, insert_text, self, NULL),
+                              "com.oculusdesktop.stamp", "document.replace_selection", "text");
 
   gtk_widget_set_vexpand (GTK_WIDGET (self->panel), TRUE);
   gtk_box_append (GTK_BOX (self), GTK_WIDGET (self->panel));

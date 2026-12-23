@@ -78,7 +78,8 @@ add_in_thread (GTask        *task,
     return;
   }
 
-  g_task_return_pointer (task, g_strdup (new_uid ? new_uid : uid), g_free);
+  /* The id says which list it is in, so taking it back needs nothing else */
+  g_task_return_pointer (task, g_strdup_printf ("%s:%s", event ? "event" : "task", new_uid ? new_uid : uid), g_free);
 }
 
 void
@@ -109,4 +110,61 @@ stamp_ask_item_add_finish (GAsyncResult  *result,
                            GError       **error)
 {
   return g_task_propagate_pointer (G_TASK (result), error);
+}
+
+/* Taking back what was added ("event:UID" or "task:UID"): the entry is removed, nothing else */
+static void
+remove_in_thread (GTask        *task,
+                  gpointer      source_object,
+                  gpointer      task_data,
+                  GCancellable *cancellable)
+{
+  ESourceRegistry *registry = source_object;
+  const gchar *id = task_data;
+  gboolean event = g_str_has_prefix (id, "event:");
+  const gchar *uid = strchr (id, ':');
+  g_autoptr (ESource) source = event ? e_source_registry_ref_default_calendar (registry)
+                                     : e_source_registry_ref_default_task_list (registry);
+  g_autoptr (EClient) client = NULL;
+  g_autoptr (GError) error = NULL;
+
+  if (!source || !uid || !(event || g_str_has_prefix (id, "task:"))) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("It could not be found."));
+    return;
+  }
+
+  client = e_cal_client_connect_sync (source, event ? E_CAL_CLIENT_SOURCE_TYPE_EVENTS : E_CAL_CLIENT_SOURCE_TYPE_TASKS,
+                                      10, cancellable, &error);
+  if (!client || !e_cal_client_remove_object_sync (E_CAL_CLIENT (client), uid + 1, NULL, E_CAL_OBJ_MOD_THIS,
+                                                   E_CAL_OPERATION_FLAG_NONE, cancellable, &error)) {
+    g_task_return_error (task, g_steal_pointer (&error));
+    return;
+  }
+
+  g_task_return_boolean (task, TRUE);
+}
+
+void
+stamp_ask_item_remove_async (ESourceRegistry    *registry,
+                             const gchar        *id,
+                             GCancellable       *cancellable,
+                             GAsyncReadyCallback callback,
+                             gpointer            user_data)
+{
+  g_autoptr (GTask) task = g_task_new (registry, cancellable, callback, user_data);
+
+  if (!registry) {
+    g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("Calendars are not ready yet."));
+    return;
+  }
+
+  g_task_set_task_data (task, g_strdup (id), g_free);
+  g_task_run_in_thread (task, remove_in_thread);
+}
+
+gboolean
+stamp_ask_item_remove_finish (GAsyncResult  *result,
+                              GError       **error)
+{
+  return g_task_propagate_boolean (G_TASK (result), error);
 }

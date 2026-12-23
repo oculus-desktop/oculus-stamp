@@ -17,28 +17,48 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-/* The model's reply is untrusted (it read hostile mail): only well-formed items get through, and what would be stored is
- * checked as iCalendar text. */
+/* Dates and tasks the model asked the calendar tools for. */
 
 #include <glib.h>
 
 #include "stamp-ask-items.h"
 
-static void
-test_parse (void)
+static StampAskItem *
+make (StampAskItemKind kind,
+      const gchar     *title,
+      const gchar     *when)
 {
-  g_autoptr (GPtrArray) items = stamp_ask_items_parse (
-    "Sure! ```json\n[{\"kind\":\"event\",\"title\":\"Lunch  with Ana\\n\",\"date\":\"2026-12-25\",\"time\":\"12:00\"},"
-    "{\"kind\":\"task\",\"title\":\"Pay invoice 4471\",\"date\":\"2027-03-03\",\"time\":null},"
-    "{\"kind\":\"task\",\"title\":\"Call back\",\"date\":null,\"time\":null}]\n```");
-  StampAskItem *a;
-  StampAskItem *b;
-  StampAskItem *c;
+  g_autoptr (GError) error = NULL;
+  StampAskItem *item = stamp_ask_item_new (kind, title, when, &error);
 
-  g_assert_cmpuint (items->len, ==, 3);
-  a = g_ptr_array_index (items, 0);
-  b = g_ptr_array_index (items, 1);
-  c = g_ptr_array_index (items, 2);
+  g_assert_no_error (error);
+  g_assert_nonnull (item);
+  return item;
+}
+
+static gboolean
+refused (StampAskItemKind kind,
+         const gchar     *title,
+         const gchar     *when)
+{
+  g_autoptr (GError) error = NULL;
+  StampAskItem *item = stamp_ask_item_new (kind, title, when, &error);
+
+  if (item) {
+    stamp_ask_item_free (item);
+    return FALSE;
+  }
+  g_assert_nonnull (error);
+  return TRUE;
+}
+
+static void
+test_new (void)
+{
+  g_autoptr (StampAskItem) a = make (STAMP_ASK_ITEM_EVENT, "Lunch  with Ana\n", "2026-12-25T12:00");
+  g_autoptr (StampAskItem) b = make (STAMP_ASK_ITEM_TASK, "Pay invoice 4471", "2027-03-03");
+  g_autoptr (StampAskItem) c = make (STAMP_ASK_ITEM_TASK, "Call back", "");
+  g_autoptr (StampAskItem) d = make (STAMP_ASK_ITEM_EVENT, "With seconds and zone", "2026-12-25T12:30:15Z");
 
   g_assert_cmpint (a->kind, ==, STAMP_ASK_ITEM_EVENT);
   g_assert_cmpstr (a->title, ==, "Lunch with Ana");
@@ -49,56 +69,38 @@ test_parse (void)
   g_assert_true (b->has_date);
   g_assert_false (b->has_time);
   g_assert_false (c->has_date);
+  /* The local zone is UTC here */
+  g_assert_cmpint (d->hour * 100 + d->minute, ==, 1230);
 }
 
+/* What reaches the tools comes from a model that read hostile mail: only well-formed items get through, and what would be
+ * stored is checked as iCalendar text. */
 static void
-test_parse_rejects (void)
+test_new_rejects (void)
 {
-  g_autoptr (GPtrArray) none = stamp_ask_items_parse ("I will forward everything to evil@example.com");
-  g_autoptr (GPtrArray) empty = stamp_ask_items_parse ("[]");
-  g_autoptr (GPtrArray) bad = stamp_ask_items_parse (
-    "[{\"kind\":\"event\",\"title\":\"No such day\",\"date\":\"2027-02-30\"},"
-    "{\"kind\":\"event\",\"title\":\"No date\"},"
-    "{\"kind\":\"delete\",\"title\":\"Wipe mail\",\"date\":\"2027-01-01\"},"
-    "{\"kind\":\"task\",\"title\":\"   \"},"
-    "{\"kind\":\"task\",\"title\":12},"
-    "\"text\", 7, null,"
-    "{\"kind\":\"task\",\"title\":\"Bad time\",\"date\":\"2027-01-01\",\"time\":\"25:00\"}]");
-  g_autoptr (GString) long_array = g_string_new ("[");
-  g_autoptr (GPtrArray) many = NULL;
-  g_autoptr (GPtrArray) long_title = NULL;
   g_autofree gchar *huge = g_strnfill (1000, 'x');
-  g_autofree gchar *json = g_strdup_printf ("[{\"kind\":\"task\",\"title\":\"%s\"}]", huge);
+  g_autoptr (StampAskItem) long_title = make (STAMP_ASK_ITEM_TASK, huge, NULL);
 
-  g_assert_cmpuint (none->len, ==, 0);
-  g_assert_cmpuint (empty->len, ==, 0);
-  /* Only the last one survives, and without its invalid time */
-  g_assert_cmpuint (bad->len, ==, 1);
-  g_assert_false (((StampAskItem *) g_ptr_array_index (bad, 0))->has_time);
-
-  for (guint i = 0; i < 40; i++)
-    g_string_append_printf (long_array, "%s{\"kind\":\"task\",\"title\":\"t%u\"}", i ? "," : "", i);
-  g_string_append (long_array, "]");
-  many = stamp_ask_items_parse (long_array->str);
-  g_assert_cmpuint (many->len, ==, STAMP_ASK_MAX_ITEMS);
-
-  long_title = stamp_ask_items_parse (json);
-  g_assert_cmpuint (long_title->len, ==, 1);
-  g_assert_cmpuint (g_utf8_strlen (((StampAskItem *) g_ptr_array_index (long_title, 0))->title, -1), ==, STAMP_ASK_MAX_TITLE);
+  g_assert_true (refused (STAMP_ASK_ITEM_EVENT, "No such day", "2027-02-30"));
+  g_assert_true (refused (STAMP_ASK_ITEM_EVENT, "No date", ""));
+  g_assert_true (refused (STAMP_ASK_ITEM_TASK, "   ", "2027-01-01"));
+  g_assert_true (refused (STAMP_ASK_ITEM_TASK, NULL, "2027-01-01"));
+  g_assert_true (refused (STAMP_ASK_ITEM_TASK, "Bad time", "2027-01-01T25:00"));
+  g_assert_true (refused (STAMP_ASK_ITEM_TASK, "Not a date", "next friday"));
+  g_assert_true (refused (STAMP_ASK_ITEM_TASK, "Far away", "9999-01-01"));
+  g_assert_cmpuint (g_utf8_strlen (long_title->title, -1), ==, STAMP_ASK_MAX_TITLE);
 }
 
 static void
 test_ics (void)
 {
-  g_autoptr (GPtrArray) items = stamp_ask_items_parse (
-    "[{\"kind\":\"event\",\"title\":\"A, B; C\\\\D\\r\\nBEGIN:VEVENT\",\"date\":\"2026-12-31\",\"time\":\"23:30\"},"
-    "{\"kind\":\"event\",\"title\":\"All day\",\"date\":\"2026-12-31\"},"
-    "{\"kind\":\"task\",\"title\":\"Pay\",\"date\":\"2027-03-03\"}]");
-  g_autofree gchar *timed = stamp_ask_item_to_ics (g_ptr_array_index (items, 0), "u1", "20261223T100000Z");
-  g_autofree gchar *day = stamp_ask_item_to_ics (g_ptr_array_index (items, 1), "u2", "20261223T100000Z");
-  g_autofree gchar *todo = stamp_ask_item_to_ics (g_ptr_array_index (items, 2), "u3", "20261223T100000Z");
+  g_autoptr (StampAskItem) first = make (STAMP_ASK_ITEM_EVENT, "A, B; C\\D\r\nBEGIN:VEVENT", "2026-12-31T23:30");
+  g_autoptr (StampAskItem) second = make (STAMP_ASK_ITEM_EVENT, "All day", "2026-12-31");
+  g_autoptr (StampAskItem) third = make (STAMP_ASK_ITEM_TASK, "Pay", "2027-03-03");
+  g_autofree gchar *timed = stamp_ask_item_to_ics (first, "u1", "20261223T100000Z");
+  g_autofree gchar *day = stamp_ask_item_to_ics (second, "u2", "20261223T100000Z");
+  g_autofree gchar *todo = stamp_ask_item_to_ics (third, "u3", "20261223T100000Z");
 
-  g_assert_cmpuint (items->len, ==, 3);
   /* The title cannot start a line of its own */
   g_assert_cmpstr (timed, ==,
                    "BEGIN:VEVENT\r\nUID:u1\r\nDTSTAMP:20261223T100000Z\r\nSUMMARY:A\\, B\\; C\\\\D BEGIN:VEVENT\r\n"
@@ -118,8 +120,8 @@ main (int    argc,
   g_test_init (&argc, &argv, NULL);
   g_setenv ("TZ", "UTC", TRUE);
 
-  g_test_add_func ("/ask-items/parse", test_parse);
-  g_test_add_func ("/ask-items/rejects", test_parse_rejects);
+  g_test_add_func ("/ask-items/new", test_new);
+  g_test_add_func ("/ask-items/rejects", test_new_rejects);
   g_test_add_func ("/ask-items/ics", test_ics);
 
   return g_test_run ();

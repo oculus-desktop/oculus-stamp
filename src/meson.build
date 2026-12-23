@@ -162,7 +162,16 @@ stamp_backend_dep = declare_dependency(
   include_directories: include_directories('backend'),
 )
 
+# The packs and providers Marble's tools ask for are written in Vala; the C panels call this (stamp-ask-tools.h)
+ask_tools_lib = static_library('stamp-ask-tools', 'stamp-ask-tools.vala',
+  dependencies: [dependency('glib-2.0'), dependency('gobject-2.0'), dependency('gio-2.0'),
+                 dependency('marble-core-1'), dependency('json-glib-1.0')],
+  vala_header: 'stamp-ask-tools.h',
+)
+ask_tools_dep = declare_dependency(link_with: ask_tools_lib, include_directories: include_directories('.'))
+
 stamp_deps = [
+  ask_tools_dep,
   dependency('gtk4'),
   dependency('gio-unix-2.0'),
   dependency('libadwaita-1', version: '>= 1.4'),

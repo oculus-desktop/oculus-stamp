@@ -25,6 +25,7 @@
 #include "stamp-ask-items-eds.h"
 #include "stamp-ask-items.h"
 #include "stamp-ask-text.h"
+#include "stamp-ask-tools.h"
 
 struct _StampAskReader {
   GtkBox parent_instance;
@@ -32,15 +33,10 @@ struct _StampAskReader {
   MarbleAskPanel *panel;
   GtkWidget *mode_buttons[3];
 
-  /* Dates and tasks: found by the model, added one by one by the person */
-  GtkWidget *items_section;
-  GtkWidget *items_button;
-  GtkWidget *items_status;
-  GtkWidget *items_list;
-  GtkWidget *items_scroll;
-  GCancellable *items_cancel;
-  MarbleModelsClient *client;
+  /* Where dates and tasks the person allows go */
   ESourceRegistry *registry;
+  /* The message being answered, as the headers say */
+  StampAskReplyTarget *reply_target;
 
   StampAskSourceFunc source;
   gpointer source_data;
@@ -57,18 +53,34 @@ enum {
 static guint signals[LAST_SIGNAL] = { 0 };
 
 typedef struct {
+  StampAskReader *self;
   MarbleAskPanelContextDone done;
   gpointer done_target;
 } PendingContext;
 
 static void
-on_source_text (const gchar *text,
-                gpointer     user_data)
+on_source_text (const gchar         *text,
+                const gchar         *from,
+                const gchar         *subject,
+                const gchar * const *known,
+                gpointer             user_data)
 {
   PendingContext *pending = user_data;
+  StampAskReader *self = pending->self;
 
-  /* With nothing to read the model would answer from nothing: say so, so it does not make something up */
-  pending->done ((text && *text) ? text : "(No message text is available.)", pending->done_target);
+  g_autoptr (GDateTime) today = g_date_time_new_now_local ();
+  g_autofree gchar *day = g_date_time_format (today, "%A %Y-%m-%d");
+  /* With nothing to read the model would answer from nothing: say so, so it does not make something up. Today's date is given so
+   * "tomorrow" and "next Friday" mean something. */
+  g_autofree gchar *full = g_strdup_printf ("Today is %s.\n\n%s", day, (text && *text) ? text : "(No message text is available.)");
+
+  /* A message is outside text: a turn that read it gets no standing permissions, and nothing in it vouches for an address. The
+   * sender and recipients are what the headers say. */
+  g_object_set (self->reply_target, "from", from ? from : "", "subject", subject ? subject : "", "known", known, NULL);
+  marble_ask_panel_set_context_known (self->panel, (gchar **) known, known ? g_strv_length ((gchar **) known) : 0);
+  marble_ask_panel_set_context_source (self->panel, "a message");
+
+  pending->done (full, pending->done_target);
   g_free (pending);
 }
 
@@ -80,26 +92,28 @@ on_context (MarbleAskPanelContextDone done,
   StampAskReader *self = STAMP_ASK_READER (user_data);
   PendingContext *pending = g_new0 (PendingContext, 1);
 
+  pending->self = self;
   pending->done = done;
   pending->done_target = done_target;
 
   if (!self->source) {
-    on_source_text (NULL, pending);
+    on_source_text (NULL, NULL, NULL, NULL, pending);
     return;
   }
 
   self->source (self->mode == STAMP_ASK_READER_MESSAGE, on_source_text, pending, self->source_data);
 }
 
+/* The person accepted a reply on its card: it only opens in the compose window, addressed as an ordinary reply. They read it,
+ * change it and send it themselves; no tool sends anything. */
 static void
-on_accepted (MarbleAskPanel *panel,
-             const gchar    *text,
-             gpointer        user_data)
+open_reply (const gchar *to,
+            const gchar *cc,
+            const gchar *subject,
+            const gchar *body,
+            gpointer     user_data)
 {
-  StampAskReader *self = STAMP_ASK_READER (user_data);
-
-  if (self->mode == STAMP_ASK_READER_REPLY)
-    g_signal_emit (self, signals[REPLY_DRAFTED], 0, text);
+  g_signal_emit (STAMP_ASK_READER (user_data), signals[REPLY_DRAFTED], 0, body);
 }
 
 static void
@@ -113,41 +127,12 @@ add_quick_ask (MarbleAskPanel *panel,
   marble_ask_panel_add_quick_ask (panel, label, question, applies, NULL, &needs);
 }
 
-/* Dates and tasks. The model reads the messages and suggests entries; each one has its own button, and only that button
- * puts anything in the calendar or in Tasks. */
-
-static void
-clear_items (StampAskReader *self)
-{
-  GtkWidget *child;
-
-  if (self->items_cancel)
-    g_cancellable_cancel (self->items_cancel);
-  g_clear_object (&self->items_cancel);
-
-  if (!self->items_list)
-    return;
-
-  while ((child = gtk_widget_get_first_child (self->items_list)))
-    gtk_list_box_remove (GTK_LIST_BOX (self->items_list), child);
-
-  gtk_widget_set_visible (self->items_scroll, FALSE);
-  gtk_widget_set_visible (self->items_status, FALSE);
-  gtk_widget_set_sensitive (self->items_button, TRUE);
-}
-
-static void
-set_items_status (StampAskReader *self,
-                  const gchar    *text)
-{
-  gtk_label_set_label (GTK_LABEL (self->items_status), text);
-  gtk_widget_set_visible (self->items_status, text && *text);
-}
+/* Dates and tasks: the model asks Marble's calendar tools; each is a card the person allows or turns down, and can undo. These
+ * add to (and take back from) the default calendar and task list through Evolution Data Server. */
 
 typedef struct {
-  StampAskReader *self;
-  GtkWidget *button;
-  GtkWidget *note;
+  StampAskAddDoneFunc done;
+  gpointer done_target;
 } AddRequest;
 
 static void
@@ -159,216 +144,63 @@ on_item_added (GObject      *source,
   g_autoptr (GError) error = NULL;
   g_autofree gchar *uid = stamp_ask_item_add_finish (res, &error);
 
-  if (uid) {
-    gtk_button_set_label (GTK_BUTTON (request->button), _("Added"));
-  } else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
-    gtk_widget_set_sensitive (request->button, TRUE);
-    gtk_label_set_label (GTK_LABEL (request->note), error->message);
-    gtk_widget_set_visible (request->note, TRUE);
-  }
-
-  g_object_unref (request->button);
-  g_object_unref (request->note);
-  g_object_unref (request->self);
+  request->done (uid, uid ? NULL : error->message, request->done_target);
   g_free (request);
 }
 
 static void
-on_item_button_clicked (GtkButton *button,
-                        gpointer   user_data)
+add_item (gboolean            event,
+          const gchar        *title,
+          const gchar        *when,
+          StampAskAddDoneFunc done,
+          gpointer            done_target,
+          gpointer            user_data)
 {
   StampAskReader *self = STAMP_ASK_READER (user_data);
-  StampAskItem *item = g_object_get_data (G_OBJECT (button), "item");
+  g_autoptr (StampAskItem) item = NULL;
+  g_autoptr (GError) error = NULL;
   AddRequest *request;
 
-  gtk_widget_set_sensitive (GTK_WIDGET (button), FALSE);
+  item = stamp_ask_item_new (event ? STAMP_ASK_ITEM_EVENT : STAMP_ASK_ITEM_TASK, title, when, &error);
+  if (!item) {
+    done (NULL, error->message, done_target);
+    return;
+  }
+
   request = g_new0 (AddRequest, 1);
-  request->self = g_object_ref (self);
-  request->button = GTK_WIDGET (g_object_ref (button));
-  request->note = GTK_WIDGET (g_object_ref (g_object_get_data (G_OBJECT (button), "note")));
-  gtk_widget_set_visible (request->note, FALSE);
+  request->done = done;
+  request->done_target = done_target;
   stamp_ask_item_add_async (self->registry, item, NULL, on_item_added, request);
 }
 
-static GtkWidget *
-make_item_row (StampAskReader *self,
-               StampAskItem   *item)
-{
-  GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
-  GtkWidget *text = gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
-  GtkWidget *title = gtk_label_new (item->title);
-  GtkWidget *note = gtk_label_new ("");
-  g_autofree gchar *when = stamp_ask_item_describe_when (item);
-  GtkWidget *button = gtk_button_new_with_label (item->kind == STAMP_ASK_ITEM_EVENT ? _("Add to Calendar") : _("Add to Tasks"));
-
-  gtk_widget_set_margin_top (row, 6);
-  gtk_widget_set_margin_bottom (row, 6);
-  gtk_widget_set_margin_start (row, 4);
-  gtk_widget_set_margin_end (row, 4);
-  gtk_widget_set_hexpand (text, TRUE);
-  gtk_label_set_xalign (GTK_LABEL (title), 0);
-  gtk_label_set_wrap (GTK_LABEL (title), TRUE);
-  gtk_label_set_wrap_mode (GTK_LABEL (title), PANGO_WRAP_WORD_CHAR);
-  gtk_box_append (GTK_BOX (text), title);
-
-  if (*when) {
-    g_autofree gchar *line = item->kind == STAMP_ASK_ITEM_TASK ? g_strdup_printf (_("Due %s"), when) : g_strdup (when);
-    GtkWidget *label = gtk_label_new (line);
-
-    gtk_label_set_xalign (GTK_LABEL (label), 0);
-    gtk_widget_add_css_class (label, "dim-label");
-    gtk_widget_add_css_class (label, "caption");
-    gtk_box_append (GTK_BOX (text), label);
-  }
-
-  gtk_label_set_xalign (GTK_LABEL (note), 0);
-  gtk_label_set_wrap (GTK_LABEL (note), TRUE);
-  gtk_widget_add_css_class (note, "error");
-  gtk_widget_add_css_class (note, "caption");
-  gtk_widget_set_visible (note, FALSE);
-  gtk_box_append (GTK_BOX (text), note);
-
-  gtk_widget_set_valign (button, GTK_ALIGN_CENTER);
-  g_object_set_data_full (G_OBJECT (button), "item", item, (GDestroyNotify) stamp_ask_item_free);
-  g_object_set_data (G_OBJECT (button), "note", note);
-  g_signal_connect (button, "clicked", G_CALLBACK (on_item_button_clicked), self);
-
-  gtk_box_append (GTK_BOX (row), text);
-  gtk_box_append (GTK_BOX (row), button);
-  return row;
-}
-
-static void
-show_items (StampAskReader *self,
-            const gchar    *reply)
-{
-  g_autoptr (GPtrArray) items = stamp_ask_items_parse (reply);
-
-  gtk_widget_set_sensitive (self->items_button, TRUE);
-
-  if (items->len == 0) {
-    set_items_status (self, _("Nothing to add was found."));
-    return;
-  }
-
-  set_items_status (self, NULL);
-  for (guint i = 0; i < items->len; i++) {
-    /* The row owns the item from here */
-    StampAskItem *item = g_ptr_array_steal_index (items, 0);
-
-    gtk_list_box_append (GTK_LIST_BOX (self->items_list), make_item_row (self, item));
-  }
-  gtk_widget_set_visible (self->items_scroll, TRUE);
-}
-
 typedef struct {
-  StampAskReader *self;
-  GCancellable *cancel;
-  gchar *prompt;
-} FindRequest;
+  StampAskDoneFunc done;
+  gpointer done_target;
+} RemoveRequest;
 
 static void
-find_request_free (FindRequest *request)
+on_item_removed (GObject      *source,
+                 GAsyncResult *res,
+                 gpointer      user_data)
 {
-  g_object_unref (request->self);
-  g_object_unref (request->cancel);
-  g_free (request->prompt);
+  RemoveRequest *request = user_data;
+
+  request->done (stamp_ask_item_remove_finish (res, NULL), request->done_target);
   g_free (request);
 }
 
 static void
-on_items_answer (GObject      *source,
-                 GAsyncResult *res,
-                 gpointer      user_data)
-{
-  FindRequest *request = user_data;
-  StampAskReader *self = request->self;
-  g_autoptr (GError) error = NULL;
-  g_autofree gchar *reply = marble_models_client_ask_finish (MARBLE_MODELS_CLIENT (source), res, &error);
-
-  if (g_cancellable_is_cancelled (request->cancel)) {
-    find_request_free (request);
-    return;
-  }
-
-  if (reply) {
-    show_items (self, reply);
-  } else {
-    gtk_widget_set_sensitive (self->items_button, TRUE);
-    set_items_status (self, error->message);
-    if (g_error_matches (error, MARBLE_MODELS_ERROR, MARBLE_MODELS_ERROR_DISABLED))
-      marble_ai_gate_refresh (marble_ai_gate_get_default ());
-  }
-
-  find_request_free (request);
-}
-
-static void
-on_items_model (GObject      *source,
-                GAsyncResult *res,
-                gpointer      user_data)
-{
-  FindRequest *request = user_data;
-  StampAskReader *self = request->self;
-  g_autoptr (GError) error = NULL;
-  g_autoptr (MarbleChatModel) model = marble_models_client_find_chat_model_finish (MARBLE_MODELS_CLIENT (source), res, &error);
-
-  if (g_cancellable_is_cancelled (request->cancel)) {
-    find_request_free (request);
-    return;
-  }
-
-  if (!model) {
-    gtk_widget_set_sensitive (self->items_button, TRUE);
-    set_items_status (self, error->message);
-    find_request_free (request);
-    return;
-  }
-
-  /* Just the instructions and the text: the model is given no tools */
-  marble_models_client_ask (self->client, model, STAMP_ASK_ITEMS_PROMPT, request->prompt, NULL, NULL, request->cancel,
-                            on_items_answer, request);
-}
-
-static void
-on_items_source_text (const gchar *text,
-                      gpointer     user_data)
-{
-  FindRequest *request = user_data;
-  StampAskReader *self = request->self;
-  g_autoptr (GDateTime) today = g_date_time_new_now_local ();
-  g_autofree gchar *day = g_date_time_format (today, "%A %Y-%m-%d");
-
-  if (g_cancellable_is_cancelled (request->cancel)) {
-    find_request_free (request);
-    return;
-  }
-
-  request->prompt = g_strdup_printf ("Today is %s. List the dates and tasks in these messages.\n\n---\n%s", day,
-                                     (text && *text) ? text : "(No message text is available.)");
-  marble_models_client_find_chat_model (self->client, request->cancel, on_items_model, request);
-}
-
-static void
-on_find_items (GtkButton *button,
-               gpointer   user_data)
+remove_item (const gchar      *id,
+             StampAskDoneFunc  done,
+             gpointer          done_target,
+             gpointer          user_data)
 {
   StampAskReader *self = STAMP_ASK_READER (user_data);
-  FindRequest *request;
+  RemoveRequest *request = g_new0 (RemoveRequest, 1);
 
-  clear_items (self);
-  self->items_cancel = g_cancellable_new ();
-  gtk_widget_set_sensitive (self->items_button, FALSE);
-  set_items_status (self, _("Looking…"));
-
-  request = g_new0 (FindRequest, 1);
-  request->self = g_object_ref (self);
-  request->cancel = g_object_ref (self->items_cancel);
-
-  if (self->source)
-    self->source (self->mode == STAMP_ASK_READER_MESSAGE, on_items_source_text, request, self->source_data);
-  else
-    on_items_source_text (NULL, request);
+  request->done = done;
+  request->done_target = done_target;
+  stamp_ask_item_remove_async (self->registry, id, NULL, on_item_removed, request);
 }
 
 void
@@ -381,70 +213,29 @@ stamp_ask_reader_set_registry (StampAskReader  *self,
 }
 
 static void
-build_items_section (StampAskReader *self)
-{
-  GtkWidget *head = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
-  GtkWidget *title = gtk_label_new (_("Dates and tasks"));
-
-  self->items_section = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_set_margin_start (self->items_section, 14);
-  gtk_widget_set_margin_end (self->items_section, 14);
-  gtk_widget_set_margin_bottom (self->items_section, 12);
-
-  gtk_widget_add_css_class (title, "heading");
-  gtk_widget_set_hexpand (title, TRUE);
-  gtk_label_set_xalign (GTK_LABEL (title), 0);
-  self->items_button = gtk_button_new_with_label (_("Find"));
-  gtk_widget_set_tooltip_text (self->items_button, _("Find dates and tasks in these messages. Nothing is added until you press the button next to one."));
-  g_signal_connect (self->items_button, "clicked", G_CALLBACK (on_find_items), self);
-  gtk_box_append (GTK_BOX (head), title);
-  gtk_box_append (GTK_BOX (head), self->items_button);
-
-  self->items_status = gtk_label_new ("");
-  gtk_label_set_xalign (GTK_LABEL (self->items_status), 0);
-  gtk_label_set_wrap (GTK_LABEL (self->items_status), TRUE);
-  gtk_widget_set_visible (self->items_status, FALSE);
-
-  self->items_list = gtk_list_box_new ();
-  gtk_list_box_set_selection_mode (GTK_LIST_BOX (self->items_list), GTK_SELECTION_NONE);
-  gtk_widget_add_css_class (self->items_list, "boxed-list");
-  self->items_scroll = gtk_scrolled_window_new ();
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (self->items_scroll), self->items_list);
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (self->items_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (self->items_scroll), TRUE);
-  gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (self->items_scroll), 220);
-  gtk_widget_set_visible (self->items_scroll, FALSE);
-
-  gtk_box_append (GTK_BOX (self->items_section), head);
-  gtk_box_append (GTK_BOX (self->items_section), self->items_status);
-  gtk_box_append (GTK_BOX (self->items_section), self->items_scroll);
-  gtk_box_append (GTK_BOX (self), self->items_section);
-}
-
-
-static void
 apply_mode (StampAskReader     *self,
             StampAskReaderMode  mode)
 {
   self->mode = mode;
   marble_ask_panel_clear (self->panel);
-  if (self->items_section) {
-    clear_items (self);
-    gtk_widget_set_visible (self->items_section, mode != STAMP_ASK_READER_REPLY);
-  }
   marble_ask_panel_clear_quick_asks (self->panel);
 
   if (mode == STAMP_ASK_READER_REPLY) {
     marble_ask_panel_set_read_only (self->panel, FALSE);
     marble_ask_panel_set_system_prompt (self->panel, STAMP_ASK_REPLY_PROMPT);
     marble_ask_panel_set_hint (self->panel, _("What should the reply say?"));
-    marble_ask_panel_set_accept_label (self->panel, _("Open Reply"));
+    /* A reply is Marble's mail.draft_reply: a card whose Accept opens the compose window. Nothing is sent. */
+    marble_ask_panel_use_tools (self->panel, stamp_ask_tools_for_reply (open_reply, self, NULL, self->reply_target), "com.oculusdesktop.stamp",
+                                "mail.draft_reply", "body");
     add_quick_ask (self->panel, _("Say yes"), _("Say yes, and thank them."), TRUE);
     add_quick_ask (self->panel, _("Say no"), _("Politely say no."), TRUE);
     add_quick_ask (self->panel, _("Need more time"), _("Say I need a little more time and will get back to them."), TRUE);
     add_quick_ask (self->panel, _("Ask a question"), _("Ask what else I need to know before I can answer."), TRUE);
   } else {
     marble_ask_panel_set_read_only (self->panel, TRUE);
+    /* Reading: the only things the model can ask for are dates and tasks, each as a card */
+    marble_ask_panel_use_tools (self->panel, stamp_ask_tools_for_reading (add_item, self, NULL, remove_item, self, NULL),
+                                "com.oculusdesktop.stamp", NULL, "text");
     marble_ask_panel_set_system_prompt (self->panel, STAMP_ASK_READ_PROMPT);
     marble_ask_panel_set_hint (self->panel, mode == STAMP_ASK_READER_MESSAGE ? _("Ask about this message…") : _("Ask about this conversation…"));
     add_quick_ask (self->panel, _("Summarize"),
@@ -452,6 +243,12 @@ apply_mode (StampAskReader     *self,
                    FALSE);
     add_quick_ask (self->panel, _("Translate"), _("Translate the latest message into English."), FALSE);
     add_quick_ask (self->panel, _("Is it safe?"), _("Does the latest message look like a scam or phishing? Give the reasons."), FALSE);
+    {
+      gboolean needs = FALSE;
+
+      marble_ask_panel_add_quick_ask (self->panel, _("Dates and tasks"),
+                                      _("Find the dates and tasks in these messages and add each one."), FALSE, STAMP_ASK_ITEMS_PROMPT, &needs);
+    }
   }
 }
 
@@ -472,7 +269,6 @@ stamp_ask_reader_reset (StampAskReader *self)
   g_return_if_fail (STAMP_IS_ASK_READER (self));
 
   marble_ask_panel_clear (self->panel);
-  clear_items (self);
 }
 
 MarbleAskPanel *
@@ -503,11 +299,8 @@ stamp_ask_reader_dispose (GObject *object)
 {
   StampAskReader *self = STAMP_ASK_READER (object);
 
-  if (self->items_cancel)
-    g_cancellable_cancel (self->items_cancel);
-  g_clear_object (&self->items_cancel);
-  g_clear_object (&self->client);
   g_clear_object (&self->registry);
+  g_clear_object (&self->reply_target);
 
   G_OBJECT_CLASS (stamp_ask_reader_parent_class)->dispose (object);
 }
@@ -557,14 +350,12 @@ stamp_ask_reader_init (StampAskReader *self)
   }
 
   /* The panel hides itself when AI is off; the mode switch goes with it (see stamp_ask_reader_new) */
+  self->reply_target = stamp_ask_reply_target_new ();
   self->panel = marble_ask_panel_new ();
   gtk_widget_set_vexpand (GTK_WIDGET (self->panel), TRUE);
   gtk_box_append (GTK_BOX (self), GTK_WIDGET (self->panel));
-  build_items_section (self);
-  self->client = marble_models_client_new (NULL);
 
   marble_ask_panel_set_context_func (self->panel, on_context, self);
-  g_signal_connect (self->panel, "accepted", G_CALLBACK (on_accepted), self);
 
   apply_mode (self, STAMP_ASK_READER_CONVERSATION);
 }

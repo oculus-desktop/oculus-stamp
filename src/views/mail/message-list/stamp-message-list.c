@@ -1028,7 +1028,37 @@ typedef struct {
   guint next;
   StampAskTextDone done;
   gpointer done_data;
+  /* Who the newest message is from and about, and the names and addresses in the headers of all of them: what the program
+   * knows, as opposed to anything the text says */
+  gchar *from;
+  gchar *subject;
+  GPtrArray *known;
 } AskRequest;
+
+static void
+add_known (GPtrArray   *known,
+           const gchar *header)
+{
+  g_autoptr (CamelInternetAddress) addresses = camel_internet_address_new ();
+
+  if (!header || !*header)
+    return;
+
+  if (camel_address_decode (CAMEL_ADDRESS (addresses), header) <= 0)
+    return;
+
+  for (gint i = 0; i < camel_address_length (CAMEL_ADDRESS (addresses)); i++) {
+    const gchar *name = NULL;
+    const gchar *address = NULL;
+
+    if (!camel_internet_address_get (addresses, i, &name, &address))
+      continue;
+    if (name && *name)
+      g_ptr_array_add (known, g_strdup (name));
+    if (address && *address)
+      g_ptr_array_add (known, g_strdup (address));
+  }
+}
 
 static void
 ask_request_free (AskRequest *request)
@@ -1036,6 +1066,9 @@ ask_request_free (AskRequest *request)
   g_clear_object (&request->owner);
   g_ptr_array_unref (request->items);
   g_ptr_array_unref (request->texts);
+  g_ptr_array_unref (request->known);
+  g_free (request->from);
+  g_free (request->subject);
   g_free (request);
 }
 
@@ -1059,6 +1092,13 @@ on_ask_message_text (GObject      *source,
 
     g_ptr_array_add (request->texts, stamp_ask_format_message (camel_message_info_get_from (info), date,
                                                                camel_message_info_get_subject (info), plain));
+    g_free (request->from);
+    g_free (request->subject);
+    request->from = g_strdup (camel_message_info_get_from (info));
+    request->subject = g_strdup (camel_message_info_get_subject (info));
+    add_known (request->known, camel_message_info_get_from (info));
+    add_known (request->known, camel_message_info_get_to (info));
+    add_known (request->known, camel_message_info_get_cc (info));
   }
 
   request->next++;
@@ -1078,7 +1118,8 @@ ask_request_next (AskRequest *request)
   {
     g_autofree gchar *text = stamp_ask_join_messages ((const gchar * const *) request->texts->pdata);
 
-    request->done (text, request->done_data);
+    g_ptr_array_add (request->known, NULL);
+    request->done (text, request->from, request->subject, (const gchar * const *) request->known->pdata, request->done_data);
   }
   ask_request_free (request);
 }
@@ -1095,6 +1136,7 @@ ask_source (gboolean          latest_only,
   request->owner = G_OBJECT (g_object_ref (self));
   request->items = g_ptr_array_new_with_free_func (g_object_unref);
   request->texts = g_ptr_array_new_with_free_func (g_free);
+  request->known = g_ptr_array_new_with_free_func (g_free);
   request->done = done;
   request->done_data = done_data;
 
