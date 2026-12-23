@@ -19,10 +19,7 @@
 
 #include "stamp-ui-helpers.h"
 
-#include <gio/gdesktopappinfo.h>
 #include <gtk/gtk.h>
-
-#include "stamp-application.h"
 
 void
 stamp_launch_goa (void)

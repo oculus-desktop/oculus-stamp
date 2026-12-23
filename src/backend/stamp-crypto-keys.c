@@ -77,6 +77,9 @@ enumerate_smime_certs (StampCryptoKeys *keys)
     if (!nickname || !*nickname)
       continue;
 
+    if (CERT_IsCACert (node->cert, NULL))
+      continue;
+
     g_ptr_array_add (keys->smime_labels, g_strdup (nickname));
     g_ptr_array_add (keys->smime_cert_nicknames, g_strdup (nickname));
   }

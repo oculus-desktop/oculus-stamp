@@ -54,6 +54,7 @@ struct _StampComposer {
   StampSession *session;
   StampAccount *initial_account;
 
+  AdwToolbarView *conversation_view;
   StampRichTextEditor *editor;
   StampWebView *webview;
   GtkWidget *emoji_chooser;
@@ -177,7 +178,7 @@ set_send_in_progress (StampComposer *self,
   GAction *action = g_action_map_lookup_action (G_ACTION_MAP (self->actions), "schedule");
 
   self->is_sending = in_progress;
-  gtk_widget_set_sensitive (GTK_WIDGET (self), !in_progress);
+  gtk_widget_set_sensitive (GTK_WIDGET (self->conversation_view), !in_progress);
   set_send_action_enabled (self, !in_progress);
   g_simple_action_set_enabled (G_SIMPLE_ACTION (action), !in_progress);
 }
@@ -2640,6 +2641,7 @@ stamp_composer_class_init (StampComposerClass *klass)
                                            G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL,
                                            G_TYPE_NONE, 0);
 
+  gtk_widget_class_bind_template_child (widget_class, StampComposer, conversation_view);
   gtk_widget_class_bind_template_child (widget_class, StampComposer, from);
   gtk_widget_class_bind_template_child (widget_class, StampComposer, to);
   gtk_widget_class_bind_template_child (widget_class, StampComposer, cc);

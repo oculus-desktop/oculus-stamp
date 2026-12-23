@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>com.oculusdesktop.stamp</id>
   <replaces><id>org.tabos.stamp</id></replaces>
@@ -33,8 +34,41 @@
   <url type="bugtracker">https://github.com/oculus-desktop/oculus-stamp/issues</url>
   <translation type="gettext">stamp</translation>
   <launchable type="desktop-id">com.oculusdesktop.stamp.desktop</launchable>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.6.2" date="2026-12-18">
+      <description>
+        <p>Mobile support and a tighter sandbox</p>
+        <ul>
+          <li>Announce support for mobile devices and touch input</li>
+          <li>Reduce the Flatpak permissions and drop the ability to run commands on the host</li>
+          <li>Open the online accounts settings via D-Bus in the Flatpak</li>
+          <li>Update the branding colors</li>
+          <li>Disable the development style by default</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.6.1" date="2026-12-17">
+      <description>
+        <p>Bug fix release</p>
+        <ul>
+          <li>Fix the PIN dialog in the composer not being modal</li>
+          <li>Filter S/MIME CA certificates from the key list</li>
+          <li>Hide the vertical mail view preference</li>
+          <li>Refresh the design of the meeting section in messages</li>
+          <li>Show star and flag icons only for starred and flagged mails</li>
+          <li>Update screenshot links</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.6.0" date="2026-12-13">
       <description>
         <p>First official release of Stamp</p>

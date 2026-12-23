@@ -603,21 +603,40 @@ has_attachment (CamelFolderThreadNode *thread_node)
 }
 
 static gboolean
-transfer_flags_to_icon (GBinding     *binding,
-                        const GValue *from_value,
-                        GValue       *to_value,
-                        gpointer      user_data)
+transfer_flags_to_starred_icon (GBinding     *binding,
+                                const GValue *from_value,
+                                GValue       *to_value,
+                                gpointer      user_data)
 {
-  StampMessageHeader *self = STAMP_MESSAGE_HEADER (user_data);
   guint flags = g_value_get_flags (from_value);
 
-  if (flags & CAMEL_MESSAGE_FLAGGED)
-    g_value_set_static_string (to_value, "starred-symbolic");
-  else
-    g_value_set_static_string (to_value, "non-starred-symbolic");
+  g_value_set_boolean (to_value, flags & CAMEL_MESSAGE_FLAGGED);
 
-  gtk_widget_set_visible (self->reply_icon, flags & CAMEL_MESSAGE_ANSWERED);
-  gtk_widget_set_visible (self->forwarded_icon, flags & CAMEL_MESSAGE_FORWARDED);
+  return TRUE;
+}
+
+static gboolean
+transfer_flags_to_reply_icon (GBinding     *binding,
+                              const GValue *from_value,
+                              GValue       *to_value,
+                              gpointer      user_data)
+{
+  guint flags = g_value_get_flags (from_value);
+
+  g_value_set_boolean (to_value, flags & CAMEL_MESSAGE_ANSWERED);
+
+  return TRUE;
+}
+
+static gboolean
+transfer_flags_to_forward_icon (GBinding     *binding,
+                                const GValue *from_value,
+                                GValue       *to_value,
+                                gpointer      user_data)
+{
+  guint flags = g_value_get_flags (from_value);
+
+  g_value_set_boolean (to_value, flags & CAMEL_MESSAGE_FORWARDED);
 
   return TRUE;
 }
@@ -772,7 +791,9 @@ stamp_message_header_set_mail (StampMessageHeader    *self,
 
   gtk_widget_set_visible (self->attachment_icon, has_attachment (thread_node));
 
-  g_object_bind_property_full (G_OBJECT (message_info), "flags", self->starred_icon, "icon-name", G_BINDING_SYNC_CREATE, transfer_flags_to_icon, NULL, self, NULL);
+  g_object_bind_property_full (G_OBJECT (message_info), "flags", self->starred_icon, "visible", G_BINDING_SYNC_CREATE, transfer_flags_to_starred_icon, NULL, self, NULL);
+  g_object_bind_property_full (G_OBJECT (message_info), "flags", self->reply_icon, "visible", G_BINDING_SYNC_CREATE, transfer_flags_to_reply_icon, NULL, self, NULL);
+  g_object_bind_property_full (G_OBJECT (message_info), "flags", self->forwarded_icon, "visible", G_BINDING_SYNC_CREATE, transfer_flags_to_forward_icon, NULL, self, NULL);
 
   timestamp = camel_message_info_get_date_received (message_info);
   if (!timestamp)
