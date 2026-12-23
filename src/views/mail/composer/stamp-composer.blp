@@ -288,150 +288,176 @@ template $StampComposer: Adw.ApplicationWindow {
         }
       }
 
-      Adw.ToastOverlay toast_overlay {
+      Adw.OverlaySplitView ask_split {
         vexpand: true;
+        show-sidebar: false;
+        sidebar-position: end;
+        sidebar-width-fraction: 0.3;
+        min-sidebar-width: 280;
+        max-sidebar-width: 380;
 
-        child: $StampRichTextEditor editor {
-          hexpand: true;
+        content: Adw.ToastOverlay toast_overlay {
           vexpand: true;
 
-          [toolbar]
-          MenuButton signature {
-            tooltip-text: _("Insert Signature");
-            icon-name: "signature-symbolic";
+          child: $StampRichTextEditor editor {
+            hexpand: true;
+            vexpand: true;
 
-            styles [
-              "flat",
-            ]
-
-            accessibility {
-              label: _("Insert Signature");
-            }
-          }
-
-          [toolbar]
-          Button {
-            action-name: "composer.add-attachment";
-            tooltip-text: _("Add Attachment");
-            icon-name: "mail-attachment-symbolic";
-
-            styles [
-              "flat",
-            ]
-
-            accessibility {
-              label: _("Add Attachment");
-            }
-          }
-
-          [toolbar]
-          ToggleButton request_disposition {
-            tooltip-text: _("Request Read Receipt");
-            icon-name: "preferences-system-notifications-symbolic";
-
-            styles [
-              "flat",
-            ]
-
-            accessibility {
-              label: _("Request Disposition");
-            }
-          }
-
-          [toolbar]
-          Overlay {
-            [overlay]
-            Box security_is_active {
-              halign: end;
-              valign: start;
-              margin-end: 5;
-              margin-top: 5;
-              can-focus: false;
-              can-target: false;
-              visible: false;
-
-              styles [
-                "circle-overlay",
-              ]
-            }
-
-            child: MenuButton security_menu {
-              icon-name: "shield-safe-symbolic";
-              tooltip-text: _("Security Options");
+            [toolbar]
+            ToggleButton ask_button {
+              tooltip-text: _("Get help writing with a model that runs on this computer");
+              icon-name: "dialog-question-symbolic";
+              active: bind ask_split.show-sidebar bidirectional;
 
               styles [
                 "flat",
               ]
 
               accessibility {
-                label: _("Security Options");
+                label: _("Ask");
+              }
+            }
+
+            [toolbar]
+            MenuButton signature {
+              tooltip-text: _("Insert Signature");
+              icon-name: "signature-symbolic";
+
+              styles [
+                "flat",
+              ]
+
+              accessibility {
+                label: _("Insert Signature");
+              }
+            }
+
+            [toolbar]
+            Button {
+              action-name: "composer.add-attachment";
+              tooltip-text: _("Add Attachment");
+              icon-name: "mail-attachment-symbolic";
+
+              styles [
+                "flat",
+              ]
+
+              accessibility {
+                label: _("Add Attachment");
+              }
+            }
+
+            [toolbar]
+            ToggleButton request_disposition {
+              tooltip-text: _("Request Read Receipt");
+              icon-name: "preferences-system-notifications-symbolic";
+
+              styles [
+                "flat",
+              ]
+
+              accessibility {
+                label: _("Request Disposition");
+              }
+            }
+
+            [toolbar]
+            Overlay {
+              [overlay]
+              Box security_is_active {
+                halign: end;
+                valign: start;
+                margin-end: 5;
+                margin-top: 5;
+                can-focus: false;
+                can-target: false;
+                visible: false;
+
+                styles [
+                  "circle-overlay",
+                ]
               }
 
-              popover: Popover security_popover {
-                Box {
-                  orientation: vertical;
-                  spacing: 6;
+              child: MenuButton security_menu {
+                icon-name: "shield-safe-symbolic";
+                tooltip-text: _("Security Options");
 
-                  Label {
-                    label: _("PGP");
-                    halign: start;
+                styles [
+                  "flat",
+                ]
 
-                    styles [
-                      "dim-label",
-                    ]
-                  }
-
-                  CheckButton pgp_sign {
-                    label: _("PGP Sign");
-                    toggled => $on_security_toggle_toggled();
-
-                    accessibility {
-                      label: _("PGP Sign");
-                    }
-                  }
-
-                  CheckButton pgp_encrypt {
-                    label: _("PGP Encrypt");
-                    toggled => $on_security_toggle_toggled();
-
-                    accessibility {
-                      label: _("PGP Encrypt");
-                    }
-                  }
-
-                  Separator {}
-
-                  Label {
-                    label: _("S/MIME");
-                    halign: start;
-
-                    styles [
-                      "dim-label",
-                    ]
-                  }
-
-                  CheckButton smime_sign {
-                    label: _("S/MIME Sign");
-                    toggled => $on_security_toggle_toggled();
-
-                    accessibility {
-                      label: _("S/MIME Sign");
-                    }
-                  }
-
-                  CheckButton smime_encrypt {
-                    label: _("S/MIME Encrypt");
-                    toggled => $on_security_toggle_toggled();
-
-                    accessibility {
-                      label: _("S/MIME Encrypt");
-                    }
-                  }
+                accessibility {
+                  label: _("Security Options");
                 }
+
+                popover: Popover security_popover {
+                  Box {
+                    orientation: vertical;
+                    spacing: 6;
+
+                    Label {
+                      label: _("PGP");
+                      halign: start;
+
+                      styles [
+                        "dim-label",
+                      ]
+                    }
+
+                    CheckButton pgp_sign {
+                      label: _("PGP Sign");
+                      toggled => $on_security_toggle_toggled();
+
+                      accessibility {
+                        label: _("PGP Sign");
+                      }
+                    }
+
+                    CheckButton pgp_encrypt {
+                      label: _("PGP Encrypt");
+                      toggled => $on_security_toggle_toggled();
+
+                      accessibility {
+                        label: _("PGP Encrypt");
+                      }
+                    }
+
+                    Separator {}
+
+                    Label {
+                      label: _("S/MIME");
+                      halign: start;
+
+                      styles [
+                        "dim-label",
+                      ]
+                    }
+
+                    CheckButton smime_sign {
+                      label: _("S/MIME Sign");
+                      toggled => $on_security_toggle_toggled();
+
+                      accessibility {
+                        label: _("S/MIME Sign");
+                      }
+                    }
+
+                    CheckButton smime_encrypt {
+                      label: _("S/MIME Encrypt");
+                      toggled => $on_security_toggle_toggled();
+
+                      accessibility {
+                        label: _("S/MIME Encrypt");
+                      }
+                    }
+                  }
+                };
               };
-            };
-          }
+            }
+          };
         };
+
+        sidebar: Adw.Bin ask_slot {};
       }
     };
   }

@@ -54,6 +54,20 @@ GtkWidget *stamp_composer_new_with_quote (StampSession           *session,
                                           CamelMimeMessage       *template_message,
                                           GList                  *attachments);
 
+/* The same, with a reply drafted by Ask (plain text) above the quote. It only opens the window: the person reads, edits and
+ * sends it themselves. */
+GtkWidget *stamp_composer_new_with_draft (StampSession           *session,
+                                          StampComposerType       type,
+                                          const gchar             *uid,
+                                          StampAccount           *account,
+                                          StampWebView           *webview,
+                                          const CamelMessageInfo *info,
+                                          CamelMimeMessage       *mime_message,
+                                          gchar                   *content_to_quote,
+                                          CamelMimeMessage       *template_message,
+                                          GList                  *attachments,
+                                          const gchar            *draft_text);
+
 void stamp_composer_set_to (StampComposer *self,
                             gchar          *to);
 

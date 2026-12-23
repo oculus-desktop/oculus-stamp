@@ -1843,6 +1843,33 @@ stamp_message_list_item_get_message_body_html_finish (StampMessageListItem  *sel
   return stamp_webview_get_body_html_finish (self->web_view, res, NULL, error);
 }
 
+gboolean
+stamp_message_list_item_is_loaded (StampMessageListItem *self)
+{
+  return self->web_view && self->web_view_loaded;
+}
+
+void
+stamp_message_list_item_get_message_text (StampMessageListItem *self,
+                                          GCancellable         *cancellable,
+                                          GAsyncReadyCallback   callback,
+                                          gpointer              user_data)
+{
+  ensure_web_view (self);
+  stamp_webview_get_body_html (self->web_view, cancellable, callback, user_data);
+}
+
+gchar *
+stamp_message_list_item_get_message_text_finish (StampMessageListItem  *self,
+                                                 GAsyncResult          *res,
+                                                 GError               **error)
+{
+  g_autofree gchar *plain = NULL;
+  g_autofree gchar *html = stamp_webview_get_body_html_finish (self->web_view, res, &plain, error);
+
+  return html ? g_steal_pointer (&plain) : NULL;
+}
+
 CamelMimeMessage *
 stamp_message_list_item_get_message (StampMessageListItem *self)
 {

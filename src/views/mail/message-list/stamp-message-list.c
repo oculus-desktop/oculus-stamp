@@ -20,7 +20,10 @@
 #include "stamp-message-list.h"
 
 #include <glib/gi18n.h>
+#include <marble-core.h>
 
+#include "stamp-ask-reader.h"
+#include "stamp-ask-text.h"
 #include "stamp-conversation-item.h"
 #include "stamp-conversation-list.h"
 #include "stamp-input-helpers.h"
@@ -48,6 +51,10 @@ struct _StampMessageList {
   GtkWidget *edit_button;
   GtkWidget *use_template_button;
   GtkWidget *external;
+  GtkWidget *ask_split;
+  GtkWidget *ask_slot;
+  GtkWidget *ask_button;
+  GtkWidget *ask_reader;
 
   GtkWidget *reply_btn;
   GtkWidget *reply_all_btn;
@@ -308,6 +315,9 @@ stamp_message_list_class_init (StampMessageListClass *klass)
   gtk_widget_class_bind_template_child (widget_class, StampMessageList, edit_button);
   gtk_widget_class_bind_template_child (widget_class, StampMessageList, use_template_button);
   gtk_widget_class_bind_template_child (widget_class, StampMessageList, external);
+  gtk_widget_class_bind_template_child (widget_class, StampMessageList, ask_split);
+  gtk_widget_class_bind_template_child (widget_class, StampMessageList, ask_slot);
+  gtk_widget_class_bind_template_child (widget_class, StampMessageList, ask_button);
   gtk_widget_class_bind_template_child (widget_class, StampMessageList, reply_btn);
   gtk_widget_class_bind_template_child (widget_class, StampMessageList, reply_all_btn);
   gtk_widget_class_bind_template_child (widget_class, StampMessageList, forward_btn);
@@ -479,6 +489,9 @@ on_vadjustment_value_changed (GtkAdjustment *adj,
 }
 
 static void
+setup_ask (StampMessageList *self);
+
+static void
 stamp_message_list_init (StampMessageList *self)
 {
   GtkAdjustment *adj;
@@ -493,6 +506,7 @@ stamp_message_list_init (StampMessageList *self)
   gtk_list_box_set_header_func (GTK_LIST_BOX (self->list_box), update_header, self, NULL);
 
   gtk_search_bar_connect_entry (GTK_SEARCH_BAR (self->search_bar), GTK_EDITABLE (self->search_entry));
+  setup_ask (self);
 
   adj = gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (self->scrolled_window));
   g_signal_connect (adj, "value-changed", G_CALLBACK (on_vadjustment_value_changed), self);
@@ -758,6 +772,9 @@ stamp_message_list_set_conversation (StampMessageList      *self,
 
   self->account = account;
 
+  if (self->ask_reader)
+    stamp_ask_reader_reset (STAMP_ASK_READER (self->ask_reader));
+
   gtk_widget_set_visible (self->archive_btn, account && stamp_account_get_mail_archives_folder (account) != NULL);
 
   self->rebuilding = TRUE;
@@ -881,7 +898,17 @@ typedef struct {
   StampMessageList *self;
   StampComposerType type;
   StampMessageListItem *item;
+  gchar *draft;
 } ComposerData;
+
+static void
+composer_data_free (ComposerData *data)
+{
+  g_clear_object (&data->self);
+  g_clear_object (&data->item);
+  g_clear_pointer (&data->draft, g_free);
+  g_free (data);
+}
 
 static void
 on_message_body (GObject      *source,
@@ -898,22 +925,18 @@ on_message_body (GObject      *source,
   if (error) {
     if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
       g_warning ("Could not get message body html: %s", error->message);
-    g_clear_object (&data->self);
-    g_clear_object (&data->item);
-    g_clear_pointer (&data, g_free);
+    composer_data_free (data);
     return;
   }
 
   if (!body) {
     g_warning ("Could not get message body html: empty response");
-    g_clear_object (&data->self);
-    g_clear_object (&data->item);
-    g_clear_pointer (&data, g_free);
+    composer_data_free (data);
     return;
   }
 
   attachments = stamp_message_list_item_get_attachments (data->item);
-  composer = stamp_composer_new_with_quote (stamp_session_from_account (data->self->account),
+  composer = stamp_composer_new_with_draft (stamp_session_from_account (data->self->account),
                                             data->type,
                                             stamp_message_list_item_get_uid (data->item),
                                             data->self->account,
@@ -922,12 +945,11 @@ on_message_body (GObject      *source,
                                             stamp_message_list_item_get_message (data->item),
                                             body,
                                             NULL,
-                                            attachments);
+                                            attachments,
+                                            data->draft);
   gtk_window_present (GTK_WINDOW (composer));
 
-  g_clear_object (&data->self);
-  g_clear_object (&data->item);
-  g_clear_pointer (&data, g_free);
+  composer_data_free (data);
 }
 
 static GtkWidget *
@@ -991,6 +1013,142 @@ stamp_message_list_compose (StampMessageList  *self,
   data->type = type;
 
   stamp_message_list_item_get_message_body_html (data->item, NULL, on_message_body, data);
+}
+
+/* Ask: the messages the model is asked about. It reads the ones the person has opened (the others are not loaded, and
+ * the panel never reads more than that), as data: the text of each with who wrote it and when. */
+
+typedef struct {
+  GObject *owner;
+  GPtrArray *items;
+  GPtrArray *texts;
+  guint next;
+  StampAskTextDone done;
+  gpointer done_data;
+} AskRequest;
+
+static void
+ask_request_free (AskRequest *request)
+{
+  g_clear_object (&request->owner);
+  g_ptr_array_unref (request->items);
+  g_ptr_array_unref (request->texts);
+  g_free (request);
+}
+
+static void
+ask_request_next (AskRequest *request);
+
+static void
+on_ask_message_text (GObject      *source,
+                     GAsyncResult *res,
+                     gpointer      user_data)
+{
+  AskRequest *request = user_data;
+  StampMessageListItem *item = g_ptr_array_index (request->items, request->next);
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *plain = stamp_message_list_item_get_message_text_finish (item, res, &error);
+
+  if (plain) {
+    const CamelMessageInfo *info = stamp_message_list_item_get_message_info (item);
+    g_autoptr (GDateTime) when = g_date_time_new_from_unix_local ((gint64) stamp_message_list_item_get_timestamp (item));
+    g_autofree gchar *date = when ? g_date_time_format (when, "%x %R") : NULL;
+
+    g_ptr_array_add (request->texts, stamp_ask_format_message (camel_message_info_get_from (info), date,
+                                                               camel_message_info_get_subject (info), plain));
+  }
+
+  request->next++;
+  ask_request_next (request);
+}
+
+static void
+ask_request_next (AskRequest *request)
+{
+  if (request->next < request->items->len) {
+    stamp_message_list_item_get_message_text (g_ptr_array_index (request->items, request->next), NULL,
+                                              on_ask_message_text, request);
+    return;
+  }
+
+  g_ptr_array_add (request->texts, NULL);
+  {
+    g_autofree gchar *text = stamp_ask_join_messages ((const gchar * const *) request->texts->pdata);
+
+    request->done (text, request->done_data);
+  }
+  ask_request_free (request);
+}
+
+static void
+ask_source (gboolean          latest_only,
+            StampAskTextDone  done,
+            gpointer          done_data,
+            gpointer          user_data)
+{
+  StampMessageList *self = STAMP_MESSAGE_LIST (user_data);
+  AskRequest *request = g_new0 (AskRequest, 1);
+
+  request->owner = G_OBJECT (g_object_ref (self));
+  request->items = g_ptr_array_new_with_free_func (g_object_unref);
+  request->texts = g_ptr_array_new_with_free_func (g_free);
+  request->done = done;
+  request->done_data = done_data;
+
+  for (GtkWidget *child = gtk_widget_get_first_child (self->list_box); child; child = gtk_widget_get_next_sibling (child)) {
+    if (STAMP_IS_MESSAGE_LIST_ITEM (child) && stamp_message_list_item_is_loaded (STAMP_MESSAGE_LIST_ITEM (child))) {
+      if (latest_only)
+        g_ptr_array_set_size (request->items, 0);
+      g_ptr_array_add (request->items, g_object_ref (child));
+    }
+  }
+
+  ask_request_next (request);
+}
+
+/* The person took the reply the model drafted. It only opens in the compose window, addressed as an ordinary reply: they
+ * read it, change it and send it themselves. The model sends nothing. */
+static void
+on_reply_drafted (StampAskReader   *reader,
+                  const gchar      *text,
+                  StampMessageList *self)
+{
+  GtkWidget *child = find_message_item (self, NULL);
+  ComposerData *data;
+
+  if (!child || !text || !*text)
+    return;
+
+  data = g_new0 (ComposerData, 1);
+  data->item = g_object_ref (STAMP_MESSAGE_LIST_ITEM (child));
+  data->self = g_object_ref (self);
+  data->type = STAMP_COMPOSER_REPLY;
+  data->draft = g_strdup (text);
+
+  stamp_message_list_item_get_message_body_html (data->item, NULL, on_message_body, data);
+}
+
+static void
+on_ai_available_changed (GObject          *gate,
+                         GParamSpec       *pspec,
+                         StampMessageList *self)
+{
+  if (!marble_ai_gate_get_available (MARBLE_AI_GATE (gate)))
+    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->ask_button), FALSE);
+}
+
+/* With AI off nothing of Ask is shown: the button, the panel and the space beside the conversation */
+static void
+setup_ask (StampMessageList *self)
+{
+  MarbleAiGate *gate = marble_ai_gate_get_default ();
+
+  self->ask_reader = stamp_ask_reader_new (ask_source, self);
+  g_signal_connect (self->ask_reader, "reply-drafted", G_CALLBACK (on_reply_drafted), self);
+  adw_bin_set_child (ADW_BIN (self->ask_slot), self->ask_reader);
+
+  g_object_bind_property (gate, "available", self->ask_button, "visible", G_BINDING_SYNC_CREATE);
+  g_signal_connect_object (gate, "notify::available", G_CALLBACK (on_ai_available_changed), self, G_CONNECT_DEFAULT);
 }
 
 void

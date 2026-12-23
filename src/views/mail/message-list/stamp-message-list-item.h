@@ -52,6 +52,19 @@ gchar *stamp_message_list_item_get_message_body_html_finish (StampMessageListIte
                                                             GAsyncResult          *res,
                                                             GError               **error);
 
+/* Whether the message has been opened and its text is shown: Ask never reads a message the person has not opened */
+gboolean stamp_message_list_item_is_loaded (StampMessageListItem *self);
+
+/* The readable text of the shown message, for the Ask panel */
+void stamp_message_list_item_get_message_text (StampMessageListItem *self,
+                                               GCancellable         *cancellable,
+                                               GAsyncReadyCallback   callback,
+                                               gpointer              user_data);
+
+gchar *stamp_message_list_item_get_message_text_finish (StampMessageListItem  *self,
+                                                        GAsyncResult          *res,
+                                                        GError               **error);
+
 CamelMimeMessage *
 stamp_message_list_item_get_message (StampMessageListItem *self);
 

@@ -19,6 +19,10 @@ finish-args:
   - --talk-name=org.gnome.evolution.dataserver.Calendar8
   - --talk-name=org.gnome.evolution.dataserver.Sources5
   - --talk-name=org.gnome.evolution.dataserver.Subprocess.Backend
+  # Ask: AI help with reading and writing mail, from the desktop's model service over a private socket. No network.
+  - --filesystem=xdg-run/oculus-models
+  # Starts the model service when AI is turned on, and finds out whether it is (Marble's AiGate)
+  - --talk-name=com.oculusdesktop.Models1
   # Signing and encryption: certificates, keys and smart cards
   - --filesystem=~/.pki/nssdb:rw
   - --filesystem=~/.cache/evolution:ro

@@ -9,6 +9,7 @@ A modern mail suite written in C using GTK4 and Adwaita, built on the Evolution 
 - **Calendar** - Calendar support via GNOME Calendar integration (pending)
 - **PGP and S/MIME** - Sign and encrypt emails with OpenPGP and S/MIME
 - **BIMI** - Brand Indicators for Message Identification support
+- **Ask** - Optional AI help from a model that runs on this computer: summarize a message or conversation, list its dates and tasks, draft a reply that opens in the compose window, and shorten or fix the tone of your text. The model only suggests; it never sends, deletes, moves or unsubscribes, and message text is treated as data. Hidden when AI is turned off
 - **One-Click Unsubscribe** - Offer simple one click unsubscribe from mailing lists 
 
 ## Building

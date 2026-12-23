@@ -31,7 +31,6 @@ template $StampMessageList: Adw.BreakpointBin {
             [start]
             Button reply_btn {
               icon-name: "mail-reply-sender";
-
               tooltip-text: _("Reply");
               action-name: 'mail.reply-current';
 
@@ -43,7 +42,6 @@ template $StampMessageList: Adw.BreakpointBin {
             [start]
             Button reply_all_btn {
               icon-name: "mail-reply-all";
-
               tooltip-text: _("Reply All");
               action-name: 'mail.reply-all-current';
 
@@ -55,7 +53,6 @@ template $StampMessageList: Adw.BreakpointBin {
             [start]
             Button forward_btn {
               icon-name: "mail-forward";
-
               tooltip-text: _("Forward");
               action-name: 'mail.forward-current';
 
@@ -67,9 +64,11 @@ template $StampMessageList: Adw.BreakpointBin {
             [start]
             Button edit_button {
               icon-name: "document-edit";
+
               styles [
                 "large-icons",
               ]
+
               tooltip-text: _("Edit");
               action-name: 'mail.edit';
               visible: false;
@@ -78,12 +77,25 @@ template $StampMessageList: Adw.BreakpointBin {
             [start]
             Button use_template_button {
               icon-name: "mail-message-new";
+
               styles [
                 "large-icons",
               ]
+
               tooltip-text: _("Use Template");
               action-name: 'mail.use-template';
               visible: false;
+            }
+
+            [end]
+            ToggleButton ask_button {
+              icon-name: "dialog-question-symbolic";
+              active: bind ask_split.show-sidebar bidirectional;
+              tooltip-text: _("Ask about this conversation with a model that runs on this computer");
+
+              accessibility {
+                label: _("Ask");
+              }
             }
 
             [end]
@@ -100,9 +112,11 @@ template $StampMessageList: Adw.BreakpointBin {
             [end]
             Button delete_btn {
               icon-name: "edit-delete";
+
               styles [
                 "large-icons",
               ]
+
               tooltip-text: _("Move Message to Trash");
               action-name: 'mail.trash';
             }
@@ -110,9 +124,11 @@ template $StampMessageList: Adw.BreakpointBin {
             [end]
             Button archive_btn {
               icon-name: "mail-archive";
+
               styles [
                 "large-icons",
               ]
+
               tooltip-text: _("Archive Message");
               action-name: 'mail.archive';
             }
@@ -120,9 +136,11 @@ template $StampMessageList: Adw.BreakpointBin {
             [end]
             Button spam_btn {
               icon-name: "mail-mark-junk";
+
               styles [
                 "large-icons",
               ]
+
               tooltip-text: _("Mark Message as Spam");
               action-name: 'mail.junk';
             }
@@ -146,96 +164,106 @@ template $StampMessageList: Adw.BreakpointBin {
             };
           }
 
-          Stack stack {
-            StackPage {
-              name: "empty";
+          Adw.OverlaySplitView ask_split {
+            show-sidebar: false;
+            sidebar-position: end;
+            sidebar-width-fraction: 0.32;
+            min-sidebar-width: 280;
+            max-sidebar-width: 380;
 
-              child: Label {
-                label: _("No Conversation Selected");
-                vexpand: true;
+            content: Stack stack {
+              StackPage {
+                name: "empty";
 
-                styles [
-                  "title-2",
-                  "dim-label",
-                ]
-              };
-            }
+                child: Label {
+                  label: _("No Conversation Selected");
+                  vexpand: true;
 
-            StackPage {
-              name: "content";
-
-              child: Overlay overlay {
-                [overlay]
-                Label hover_url {
                   styles [
-                    "card",
-                    "message-list-floating-bar",
+                    "title-2",
+                    "dim-label",
                   ]
+                };
+              }
 
-                  halign: start;
-                  valign: end;
-                }
+              StackPage {
+                name: "content";
 
-                child: ScrolledWindow scrolled_window {
-                  hscrollbar-policy: never;
-                  focusable: false;
+                child: Overlay overlay {
+                  [overlay]
+                  Label hover_url {
+                    styles [
+                      "card",
+                      "message-list-floating-bar",
+                    ]
 
-                  child: Viewport viewport {
-                    scroll-to-focus: false;
+                    halign: start;
+                    valign: end;
+                  }
 
-                    child: Adw.Clamp {
-                      maximum-size: 9999;
+                  child: ScrolledWindow scrolled_window {
+                    hscrollbar-policy: never;
+                    focusable: false;
 
-                      child: Box {
-                        orientation: vertical;
+                    child: Viewport viewport {
+                      scroll-to-focus: false;
 
-                        styles [
-                          "message-list-conversation",
-                        ]
+                      child: Adw.Clamp {
+                        maximum-size: 9999;
 
-                        Box {
+                        child: Box {
                           orientation: vertical;
-                          spacing: 6;
-
-                          Label message_title {
-                            xalign: 0;
-                            wrap: true;
-                            wrap-mode: word_char;
-                            selectable: true;
-                            hexpand: true;
-
-                            styles [
-                              "title-2",
-                            ]
-                          }
-
-                          Label external {
-                            label: _("External");
-                            tooltip-text: _("The sender is not part of your organization");
-                            visible: false;
-                            halign: start;
-
-                            styles [
-                              "message-header-external-pill",
-                              "warning",
-                            ]
-                          }
-                        }
-
-                        ListBox list_box {
-                          selection-mode: none;
 
                           styles [
-                            "message-list",
-                            "background",
+                            "message-list-conversation",
                           ]
-                        }
+
+                          Box {
+                            orientation: vertical;
+                            spacing: 6;
+
+                            Label message_title {
+                              xalign: 0;
+                              wrap: true;
+                              wrap-mode: word_char;
+                              selectable: true;
+                              hexpand: true;
+
+                              styles [
+                                "title-2",
+                              ]
+                            }
+
+                            Label external {
+                              label: _("External");
+                              tooltip-text: _("The sender is not part of your organization");
+                              visible: false;
+                              halign: start;
+
+                              styles [
+                                "message-header-external-pill",
+                                "warning",
+                              ]
+                            }
+                          }
+
+                          ListBox list_box {
+                            selection-mode: none;
+
+                            styles [
+                              "message-list",
+                              "background",
+                            ]
+                          }
+                        };
                       };
                     };
                   };
                 };
-              };
-            }
+              }
+            };
+
+            sidebar: Adw.Bin ask_slot {};
           }
 
           [bottom]

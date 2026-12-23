@@ -72,6 +72,8 @@ src/web-process-extension/extension.c
 src/main.c
 src/shortcuts-dialog.blp
 src/stamp-application.c
+src/stamp-ask-reader.c
+src/stamp-ask-writer.c
 src/stamp-preferences.blp
 src/stamp-preferences.c
 src/stamp-preferences-account-editor.blp

@@ -36,6 +36,10 @@
 #include "stamp-contact-completion.h"
 #include "stamp-mail-view.h"
 #include "stamp-mime-parser.h"
+#include <marble-core.h>
+
+#include "stamp-ask-text.h"
+#include "stamp-ask-writer.h"
 #include "stamp-rich-text-editor.h"
 #include "stamp-scheduler.h"
 #include "stamp-session.h"
@@ -80,6 +84,10 @@ struct _StampComposer {
   StampComposerType type;
   CamelMimeMessage *orig_message;
   gchar *draft_uid;
+  gchar *ai_draft_html;
+  GtkWidget *ask_split;
+  GtkWidget *ask_slot;
+  GtkWidget *ask_button;
   GSimpleActionGroup *actions;
   AdwToastOverlay *toast_overlay;
 
@@ -2354,6 +2362,26 @@ show_emoji_chooser (GtkWidget *widget,
   return TRUE;
 }
 
+/* Ask (AI help). With AI off nothing of it is shown: the button, the panel and the space beside the message. */
+static void
+on_ai_available_changed (GObject       *gate,
+                         GParamSpec    *pspec,
+                         StampComposer *self)
+{
+  if (!marble_ai_gate_get_available (MARBLE_AI_GATE (gate)))
+    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->ask_button), FALSE);
+}
+
+static void
+setup_ask (StampComposer *self)
+{
+  MarbleAiGate *gate = marble_ai_gate_get_default ();
+
+  adw_bin_set_child (ADW_BIN (self->ask_slot), stamp_ask_writer_new (self->webview));
+  g_object_bind_property (gate, "available", self->ask_button, "visible", G_BINDING_SYNC_CREATE);
+  g_signal_connect_object (gate, "notify::available", G_CALLBACK (on_ai_available_changed), self, G_CONNECT_DEFAULT);
+}
+
 static void
 stamp_composer_init (StampComposer *self)
 {
@@ -2372,6 +2400,7 @@ stamp_composer_init (StampComposer *self)
   self->attachments = NULL;
   self->cancellable = g_cancellable_new ();
   self->webview = stamp_rich_text_editor_get_web_view (self->editor);
+  setup_ask (self);
 
   factory = gtk_signal_list_item_factory_new ();
   g_signal_connect (factory, "setup", G_CALLBACK (on_setup_selected), self);
@@ -2592,6 +2621,7 @@ stamp_composer_dispose (GObject *object)
   g_clear_object (&self->cancellable);
 
   g_clear_object (&self->orig_message);
+  g_clear_pointer (&self->ai_draft_html, g_free);
 
   for (GList *iter = self->attachments; iter; iter = iter->next) {
     g_signal_handlers_disconnect_by_func (iter->data, on_attachment_destroy, self);
@@ -2663,6 +2693,9 @@ stamp_composer_class_init (StampComposerClass *klass)
   gtk_widget_class_bind_template_child (widget_class, StampComposer, toggle);
   gtk_widget_class_bind_template_child (widget_class, StampComposer, toast_overlay);
   gtk_widget_class_bind_template_child (widget_class, StampComposer, signature);
+  gtk_widget_class_bind_template_child (widget_class, StampComposer, ask_split);
+  gtk_widget_class_bind_template_child (widget_class, StampComposer, ask_slot);
+  gtk_widget_class_bind_template_child (widget_class, StampComposer, ask_button);
   gtk_widget_class_bind_template_child (widget_class, StampComposer, scrolled_window);
 
   gtk_widget_class_bind_template_callback (widget_class, on_close_button_clicked);
@@ -2967,6 +3000,10 @@ stamp_composer_set_quote_content (StampComposer          *self,
           g_string_append (message_content, template_body->text);
       }
 
+      /* A reply the person asked Ask to draft goes above the quote; they read and send it themselves */
+      if (self->ai_draft_html)
+        g_string_prepend (message_content, self->ai_draft_html);
+
       message_content = g_string_append (message_content, "<br/><br/>");
 
       timestamp = camel_message_info_get_date_received (info);
@@ -3027,7 +3064,7 @@ stamp_composer_set_quote_content (StampComposer          *self,
 }
 
 GtkWidget *
-stamp_composer_new_with_quote (StampSession           *session,
+stamp_composer_new_with_draft (StampSession           *session,
                                StampComposerType       type,
                                const gchar            *uid,
                                StampAccount           *account,
@@ -3036,9 +3073,13 @@ stamp_composer_new_with_quote (StampSession           *session,
                                CamelMimeMessage       *mime_message,
                                gchar                  *content_to_quote,
                                CamelMimeMessage       *template_message,
-                               GList                  *attachments)
+                               GList                  *attachments,
+                               const gchar            *draft_text)
 {
   GtkWidget *composer = g_object_new (STAMP_TYPE_COMPOSER, "session", session, "account", account, "application", GTK_APPLICATION (g_application_get_default ()), NULL);
+
+  if (draft_text && *draft_text)
+    STAMP_COMPOSER (composer)->ai_draft_html = stamp_ask_text_to_html (draft_text);
 
   stamp_composer_set_quote_content (STAMP_COMPOSER (composer),
                                     type,
@@ -3051,6 +3092,22 @@ stamp_composer_new_with_quote (StampSession           *session,
                                     attachments);
 
   return composer;
+}
+
+GtkWidget *
+stamp_composer_new_with_quote (StampSession           *session,
+                               StampComposerType       type,
+                               const gchar            *uid,
+                               StampAccount           *account,
+                               StampWebView           *webview,
+                               const CamelMessageInfo *info,
+                               CamelMimeMessage       *mime_message,
+                               gchar                  *content_to_quote,
+                               CamelMimeMessage       *template_message,
+                               GList                  *attachments)
+{
+  return stamp_composer_new_with_draft (session, type, uid, account, webview, info, mime_message,
+                                        content_to_quote, template_message, attachments, NULL);
 }
 
 void
