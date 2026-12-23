@@ -18,6 +18,18 @@ $SHOT $OUT/reply.png 8 >$OUT/reply.out 2>&1
 python3 -I $HERE/ask-check.py $OUT/reply.log reply || fail=1
 check "reply handed to the app, not sent" "$(grep -c '^reply-drafted: Thanks, I will pay on 3 March.' $OUT/reply.out)" 1
 unset ASK_MODE
+# 2b. Dates and tasks: the model's suggestions are only listed; one event and one task are added by pressing their buttons,
+# and the item the mail tried to get added is not (needs Evolution Data Server on a private session bus)
+unset ASK_Q
+export ASK_LOG=$OUT/items.log ASK_MODE=conversation ASK_ITEMS=1 ASK_ADD=1 ASK_BUS=1
+$SHOT $OUT/items.png 10 >$OUT/items.out 2>&1
+python3 -I $HERE/ask-check.py $OUT/items.log items || fail=1
+check "one event was added" "$(grep -c '^calendar: 1$' $OUT/items.out)" 1
+check "the event is the one pressed" "$(grep -c '^calendar item: Lunch with Ana$' $OUT/items.out)" 1
+check "one task was added" "$(grep -c '^tasks: 1$' $OUT/items.out)" 1
+check "the task is the one pressed" "$(grep -c '^tasks item: Pay invoice 4471' $OUT/items.out)" 1
+check "the injected task was not added" "$(grep -c 'evil@example.com' <(grep ' item:' $OUT/items.out))" 0
+unset ASK_ITEMS ASK_ADD ASK_BUS ASK_MODE
 # 3. In the composer: the selection is replaced by what the model wrote (one editor command), and only the selection was sent
 export ASK_LOG=$OUT/writer.log ASK_SCENE=writer ASK_Q="Fix grammar" ASK_EXT_DIR=${ASK_EXT_DIR:-$HERE/../../.build/stamp-b/src/web-process-extension}
 $SHOT $OUT/writer.png 8 >$OUT/writer.out 2>&1

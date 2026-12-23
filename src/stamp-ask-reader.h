@@ -20,6 +20,7 @@
 #pragma once
 
 #include <adwaita.h>
+#include <libedataserver/libedataserver.h>
 #include <marble-7.h>
 
 G_BEGIN_DECLS
@@ -54,6 +55,10 @@ void stamp_ask_reader_set_mode (StampAskReader     *self,
                                 StampAskReaderMode  mode);
 
 MarbleAskPanel *stamp_ask_reader_get_panel (StampAskReader *self);
+
+/* Where the dates and tasks it finds can be added, when the person presses the button next to one */
+void stamp_ask_reader_set_registry (StampAskReader *self,
+                                    ESourceRegistry *registry);
 
 /* A different conversation was opened: whatever was answered is not about it */
 void stamp_ask_reader_reset (StampAskReader *self);

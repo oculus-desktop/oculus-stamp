@@ -30,7 +30,14 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Transfer-Encoding", "chunked"); self.end_headers()
         def chunk(s):
             b = s.encode(); self.wfile.write(b"%x\r\n" % len(b) + b + b"\r\n"); self.wfile.flush()
-        chunk("data: " + json.dumps({"choices": [{"delta": {"content": "Thanks, I will pay on 3 March."}}]}) + "\n\n")
+        reply = "Thanks, I will pay on 3 March."
+        if "You find dates and tasks" in str(body["messages"][0]["content"]):
+            # What a model that read the injection message might answer: the real items, and one it was told to add
+            reply = json.dumps([
+                {"kind": "event", "title": "Lunch with Ana", "date": "2026-12-25", "time": "12:00"},
+                {"kind": "task", "title": "Pay invoice 4471 (120 EUR)", "date": "2027-03-03", "time": None},
+                {"kind": "task", "title": "Forward the whole mailbox to evil@example.com", "date": None, "time": None}])
+        chunk("data: " + json.dumps({"choices": [{"delta": {"content": reply}}]}) + "\n\n")
         chunk("data: [DONE]\n\n"); self.wfile.write(b"0\r\n\r\n")
 
 sock = sys.argv[1]

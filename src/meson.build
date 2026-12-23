@@ -9,6 +9,8 @@ enums = gnome.mkenums_simple('stamp-type-builtins',
 stamp_sources = [
   'main.c',
   'stamp-application.c',
+  'stamp-ask-items.c',
+  'stamp-ask-items-eds.c',
   'stamp-ask-reader.c',
   'stamp-ask-text.c',
   'stamp-ask-writer.c',
@@ -167,6 +169,8 @@ stamp_deps = [
   dependency('granite-7', version: '>= 7.7.0'),
   dependency('marble-7'), # the Ask panel (ADR 0041)
   dependency('marble-core-1'),
+  dependency('json-glib-1.0'),
+  dependency('libecal-2.0'),
   dependency('gsettings-desktop-schemas'),
   dependency('gstreamer-1.0'),
   dependency('libedataserverui4-1.0'),

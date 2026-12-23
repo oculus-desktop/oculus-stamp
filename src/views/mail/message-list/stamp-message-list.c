@@ -772,8 +772,11 @@ stamp_message_list_set_conversation (StampMessageList      *self,
 
   self->account = account;
 
-  if (self->ask_reader)
+  if (self->ask_reader) {
     stamp_ask_reader_reset (STAMP_ASK_READER (self->ask_reader));
+    if (account)
+      stamp_ask_reader_set_registry (STAMP_ASK_READER (self->ask_reader), stamp_session_get_registry (stamp_session_from_account (account)));
+  }
 
   gtk_widget_set_visible (self->archive_btn, account && stamp_account_get_mail_archives_folder (account) != NULL);
 

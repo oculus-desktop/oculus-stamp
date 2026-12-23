@@ -24,11 +24,14 @@
  *   ASK_Q       the question to ask once the window is up
  *   ASK_SHOT    file.png[,seconds]  save the window after that many seconds (default 4) and quit
  *   ASK_ACCEPT  press the accept button before the picture is taken
+ *   ASK_ITEMS   press "Find" (dates and tasks) at once; with ASK_ADD=1 also every "Add to ..." button, then list what
+ *               Evolution Data Server holds ("calendar: …", "tasks: …"). Needs a session bus with the services.
  * It prints what happened ("reply-drafted: …", "body: …", "visible: …") for the test script to check. */
 
 #include <adwaita.h>
 #include <marble-core.h>
 #include <marble-7.h>
+#include <libecal/libecal.h>
 
 #include "stamp-ask-reader.h"
 #include "stamp-ask-text.h"
@@ -88,6 +91,73 @@ on_reply_drafted (StampAskReader *self,
                   gpointer        user_data)
 {
   g_print ("reply-drafted: %s\n", text);
+}
+
+static ESourceRegistry *registry;
+
+static gboolean
+press_first (GtkWidget   *widget,
+             const gchar *label)
+{
+  if (GTK_IS_BUTTON (widget) && g_strcmp0 (gtk_button_get_label (GTK_BUTTON (widget)), label) == 0 &&
+      gtk_widget_get_visible (widget) && gtk_widget_get_sensitive (widget)) {
+    gtk_widget_activate (widget);
+    return TRUE;
+  }
+
+  for (GtkWidget *child = gtk_widget_get_first_child (widget); child; child = gtk_widget_get_next_sibling (child)) {
+    if (press_first (child, label))
+      return TRUE;
+  }
+
+  return FALSE;
+}
+
+static gboolean
+press_find (gpointer user_data)
+{
+  press_first (window, "Find");
+  return G_SOURCE_REMOVE;
+}
+
+static gboolean
+press_add (gpointer user_data)
+{
+  /* Only the first event and the first task: the third item (the one the mail told the model to add) is left alone, and
+   * nothing is added unless its own button is pressed */
+  press_first (window, "Add to Calendar");
+  press_first (window, "Add to Tasks");
+  return G_SOURCE_REMOVE;
+}
+
+static void
+list_store (const gchar *label,
+            ECalClientSourceType type)
+{
+  g_autoptr (ESource) source = type == E_CAL_CLIENT_SOURCE_TYPE_EVENTS ? e_source_registry_ref_default_calendar (registry)
+                                                                      : e_source_registry_ref_default_task_list (registry);
+  g_autoptr (EClient) client = source ? e_cal_client_connect_sync (source, type, 10, NULL, NULL) : NULL;
+  GSList *objects = NULL;
+
+  if (client && e_cal_client_get_object_list_sync (E_CAL_CLIENT (client), "#t", &objects, NULL, NULL)) {
+    g_print ("%s: %u\n", label, g_slist_length (objects));
+    for (GSList *l = objects; l; l = l->next) {
+      g_autofree gchar *summary = g_strdup (i_cal_component_get_summary (l->data));
+
+      g_print ("%s item: %s\n", label, summary);
+    }
+    e_util_free_nullable_object_slist (objects);
+  } else {
+    g_print ("%s: unavailable\n", label);
+  }
+}
+
+static gboolean
+report_store (gpointer user_data)
+{
+  list_store ("calendar", E_CAL_CLIENT_SOURCE_TYPE_EVENTS);
+  list_store ("tasks", E_CAL_CLIENT_SOURCE_TYPE_TASKS);
+  return G_SOURCE_REMOVE;
 }
 
 static gboolean
@@ -256,6 +326,19 @@ on_activate (GApplication *app,
   adw_application_window_set_content (ADW_APPLICATION_WINDOW (window), outer);
   gtk_window_present (GTK_WINDOW (window));
 
+  if (g_getenv ("ASK_ITEMS") && reader) {
+    g_autoptr (GError) error = NULL;
+
+    registry = e_source_registry_new_sync (NULL, &error);
+    if (!registry)
+      g_print ("registry: %s\n", error->message);
+    stamp_ask_reader_set_registry (STAMP_ASK_READER (reader), registry);
+    g_timeout_add (2500, press_find, NULL);
+    if (g_getenv ("ASK_ADD")) {
+      g_timeout_add (5000, press_add, NULL);
+      g_timeout_add (7000, report_store, NULL);
+    }
+  }
   g_timeout_add (2500, ask, NULL);
   g_timeout_add (1800, report_visibility, NULL);
   if (g_getenv ("ASK_ACCEPT")) {
