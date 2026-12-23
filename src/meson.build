@@ -162,6 +162,9 @@ stamp_backend_dep = declare_dependency(
   include_directories: include_directories('backend'),
 )
 
+# Needs Marble with the tools API (use_tools, packs with `exclude`, context_source, private_content): oculus-marble 1.4.0 or later
+# (its pkg-config files do not carry that version, so it cannot be asked for here). json-glib is in the Vala library's dependencies:
+# marble-core's vapi exposes its types.
 # The packs and providers Marble's tools ask for are written in Vala; the C panels call this (stamp-ask-tools.h)
 ask_tools_lib = static_library('stamp-ask-tools', 'stamp-ask-tools.vala',
   dependencies: [dependency('glib-2.0'), dependency('gobject-2.0'), dependency('gio-2.0'),

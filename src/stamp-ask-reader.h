@@ -30,11 +30,13 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (StampAskReader, stamp_ask_reader, STAMP, ASK_READER, GtkBox)
 
 /* `from` and `subject` are the newest message's, and `known` (NULL-terminated, or NULL) the names and addresses in the headers
- * of the messages: what the program knows, not what the text says. */
+ * of the messages: what the program knows, not what the text says. `secure` is set when a message is signed or encrypted: the
+ * question is then about private content. */
 typedef void (*StampAskTextDone) (const gchar         *text,
                                   const gchar         *from,
                                   const gchar         *subject,
                                   const gchar * const *known,
+                                  gboolean             secure,
                                   gpointer             user_data);
 
 /* Gives the panel the text it is asked about, when the person asks and not before. `latest_only` is for the question

@@ -63,6 +63,7 @@ on_source_text (const gchar         *text,
                 const gchar         *from,
                 const gchar         *subject,
                 const gchar * const *known,
+                gboolean             secure,
                 gpointer             user_data)
 {
   PendingContext *pending = user_data;
@@ -79,6 +80,8 @@ on_source_text (const gchar         *text,
   g_object_set (self->reply_target, "from", from ? from : "", "subject", subject ? subject : "", "known", known, NULL);
   marble_ask_panel_set_context_known (self->panel, (gchar **) known, known ? g_strv_length ((gchar **) known) : 0);
   marble_ask_panel_set_context_source (self->panel, "a message");
+  /* A signed or encrypted message is private content: the model service keeps it on this computer */
+  marble_ask_panel_set_private_content (self->panel, secure);
 
   pending->done (full, pending->done_target);
   g_free (pending);
@@ -97,7 +100,7 @@ on_context (MarbleAskPanelContextDone done,
   pending->done_target = done_target;
 
   if (!self->source) {
-    on_source_text (NULL, NULL, NULL, NULL, pending);
+    on_source_text (NULL, NULL, NULL, NULL, FALSE, pending);
     return;
   }
 

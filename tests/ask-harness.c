@@ -70,7 +70,7 @@ source (gboolean          latest_only,
   {
     const gchar *known[] = { "Mallory", "m@example.net", "Ana", "ana@example.com", NULL };
 
-    done (text, "Mallory <m@example.net>", "Invoice 4471 overdue", known, done_data);
+    done (text, "Mallory <m@example.net>", "Invoice 4471 overdue", known, g_getenv ("ASK_SECURE") != NULL, done_data);
   }
 }
 
@@ -131,16 +131,6 @@ on_accepted_call (GObject      *source,
 }
 
 static void
-decide_later (gpointer user_data)
-{
-  g_autoptr (MarblePendingCall) call = user_data;
-  MarbleToolRunner *runner = g_object_get_data (G_OBJECT (call), "runner");
-
-  marble_pending_call_accept (call, marble_human_gate_grant (marble_tool_runner_get_gate (runner), marble_pending_call_get_id (call)),
-                              on_accepted_call, g_strdup (marble_pending_call_get_title (call)));
-}
-
-static void
 on_call_changed (MarblePendingCall *call,
                  gpointer           user_data)
 {
@@ -160,9 +150,8 @@ on_call_changed (MarblePendingCall *call,
     return;
 
   cards_left--;
-  /* Later, as a person's click is: the card is not decided inside the signal that announces it */
-  g_object_set_data (G_OBJECT (call), "runner", runner);
-  g_idle_add_once (decide_later, g_object_ref (call));
+  marble_pending_call_accept (call, marble_human_gate_grant (marble_tool_runner_get_gate (runner), marble_pending_call_get_id (call)),
+                              on_accepted_call, g_strdup (marble_pending_call_get_title (call)));
 }
 
 static void

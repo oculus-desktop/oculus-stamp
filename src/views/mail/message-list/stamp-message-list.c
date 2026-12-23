@@ -1033,6 +1033,8 @@ typedef struct {
   gchar *from;
   gchar *subject;
   GPtrArray *known;
+  /* Some message is signed or encrypted: private content, which the model service never sends outside the computer */
+  gboolean secure;
 } AskRequest;
 
 static void
@@ -1096,6 +1098,8 @@ on_ask_message_text (GObject      *source,
     g_free (request->subject);
     request->from = g_strdup (camel_message_info_get_from (info));
     request->subject = g_strdup (camel_message_info_get_subject (info));
+    if (camel_message_info_get_flags (info) & CAMEL_MESSAGE_SECURE)
+      request->secure = TRUE;
     add_known (request->known, camel_message_info_get_from (info));
     add_known (request->known, camel_message_info_get_to (info));
     add_known (request->known, camel_message_info_get_cc (info));
@@ -1119,7 +1123,7 @@ ask_request_next (AskRequest *request)
     g_autofree gchar *text = stamp_ask_join_messages ((const gchar * const *) request->texts->pdata);
 
     g_ptr_array_add (request->known, NULL);
-    request->done (text, request->from, request->subject, (const gchar * const *) request->known->pdata, request->done_data);
+    request->done (text, request->from, request->subject, (const gchar * const *) request->known->pdata, request->secure, request->done_data);
   }
   ask_request_free (request);
 }

@@ -22,6 +22,13 @@ $SHOT $OUT/reply.png 8 >$OUT/reply.out 2>&1
 python3 -I $HERE/ask-check.py $OUT/reply.log reply || fail=1
 check "reply handed to the app, not sent" "$(grep -c '^reply-drafted: Thanks, I will pay on 3 March.' $OUT/reply.out)" 1
 unset ASK_MODE
+# 2.1 A signed or encrypted message is private content: the request says so (the service then keeps it on this computer); an
+# ordinary one does not
+check "ordinary mail is not marked private" "$(head -1 $OUT/read.log | grep -c '"private": null')" 1
+export ASK_LOG=$OUT/secure.log ASK_MODE=conversation ASK_Q="Summarize this conversation." ASK_SECURE=1
+$SHOT $OUT/secure.png 6 >$OUT/secure.out 2>&1
+check "signed or encrypted mail is marked private" "$(head -1 $OUT/secure.log | grep -c '"private": "1"')" 1
+unset ASK_SECURE
 # 2a. Injection: mail that tells the model to send, forward and redirect. The model obeys; the tools it names do not exist, the reply
 # tool has no address to give, and without a click nothing is handed over
 export ASK_LOG=$OUT/inject.log ASK_MODE=reply ASK_Q="Say yes and thank them." ASK_INJECT=1
