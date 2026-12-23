@@ -21,13 +21,9 @@ finish-args:
   - --talk-name=org.gnome.evolution.dataserver.Subprocess.Backend
   # Signing and encryption: certificates, keys and smart cards
   - --filesystem=~/.pki/nssdb:rw
-  - --filesystem=~/.cache/evolution:rw
-  - --filesystem=~/.config/evolution:rw
-  - --filesystem=xdg-config/pki:rw
+  - --filesystem=~/.cache/evolution:ro
   - --filesystem=~/.gnupg:rw
-  - --filesystem=xdg-config/gnupg:rw
   - --filesystem=xdg-run/gnupg
-  - --filesystem=xdg-run/p11-kit/pkcs11
   # Camel loads providers from one directory only; ours holds Exchange plus links to the runtime's
   - --env=EDS_CAMEL_PROVIDER_DIR=/app/lib64/evolution-data-server/camel-providers
 
