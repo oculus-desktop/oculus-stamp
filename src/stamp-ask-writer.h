@@ -37,4 +37,9 @@ GtkWidget *stamp_ask_writer_new (StampWebView *web_view);
 
 MarbleAskPanel *stamp_ask_writer_get_panel (StampAskWriter *self);
 
+/* The message is being signed or encrypted: what the panel sends is private content (the service keeps it on this
+ * computer), the same as for a signed or encrypted message in the reader. */
+void stamp_ask_writer_set_private (StampAskWriter *self,
+                                   gboolean        is_private);
+
 G_END_DECLS

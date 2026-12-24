@@ -2284,6 +2284,10 @@ on_security_toggle_toggled (GtkWidget *toggle,
     active = TRUE;
 
   gtk_widget_set_visible (self->security_is_active, active);
+
+  /* A signed or encrypted message is private: Ask sends what it reads only to a service that keeps it on this computer. */
+  if (self->ask_slot && STAMP_IS_ASK_WRITER (adw_bin_get_child (ADW_BIN (self->ask_slot))))
+    stamp_ask_writer_set_private (STAMP_ASK_WRITER (adw_bin_get_child (ADW_BIN (self->ask_slot))), active);
 }
 
 static void
@@ -2378,6 +2382,7 @@ setup_ask (StampComposer *self)
   MarbleAiGate *gate = marble_ai_gate_get_default ();
 
   adw_bin_set_child (ADW_BIN (self->ask_slot), stamp_ask_writer_new (self->webview));
+  on_security_toggle_toggled (NULL, self);
   g_object_bind_property (gate, "available", self->ask_button, "visible", G_BINDING_SYNC_CREATE);
   g_signal_connect_object (gate, "notify::available", G_CALLBACK (on_ai_available_changed), self, G_CONNECT_DEFAULT);
 }

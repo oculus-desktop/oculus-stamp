@@ -295,6 +295,8 @@ on_activate (GApplication *app,
                                "<p>hi sam, i wont be able to come tomorow becuase the train is cancelled.</p></body></html>", NULL);
     gtk_widget_set_hexpand (web_view, TRUE);
     writer = stamp_ask_writer_new (STAMP_WEB_VIEW (web_view));
+    if (g_getenv ("ASK_SECURE"))
+      stamp_ask_writer_set_private (STAMP_ASK_WRITER (writer), TRUE);
     adw_overlay_split_view_set_content (ADW_OVERLAY_SPLIT_VIEW (split), web_view);
     adw_overlay_split_view_set_sidebar (ADW_OVERLAY_SPLIT_VIEW (split), writer);
     adw_overlay_split_view_set_sidebar_position (ADW_OVERLAY_SPLIT_VIEW (split), GTK_PACK_END);

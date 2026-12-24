@@ -280,6 +280,15 @@ stamp_ask_writer_init (StampAskWriter *self)
   gtk_box_append (GTK_BOX (self), GTK_WIDGET (self->panel));
 }
 
+void
+stamp_ask_writer_set_private (StampAskWriter *self,
+                               gboolean        is_private)
+{
+  g_return_if_fail (STAMP_IS_ASK_WRITER (self));
+
+  marble_ask_panel_set_private_content (self->panel, is_private);
+}
+
 GtkWidget *
 stamp_ask_writer_new (StampWebView *web_view)
 {

@@ -72,6 +72,11 @@ $SHOT $OUT/writer.png 8 >$OUT/writer.out 2>&1
 python3 -I $HERE/ask-check.py $OUT/writer.log rewrite || fail=1
 check "selection replaced in the message" "$(grep -c '^body: Thanks, I will pay on 3 March.$' $OUT/writer.out)" 1
 check "only the selection was sent" "$(head -1 $OUT/writer.log | grep -c 'hi sam, i wont be able to come tomorow becuase the train is cancelled')" 1
+# 2.2 The composer is private content when the message is signed or encrypted (the toggles call stamp_ask_writer_set_private).
+check "writer: ordinary message is not marked private" "$(head -1 $OUT/writer.log | grep -c '"private": null')" 1
+ASK_SECURE=1 ASK_LOG=$OUT/writer-secure.log $SHOT $OUT/writer-secure.png 8 >$OUT/writer-secure.out 2>&1
+check "writer: signed or encrypted message is marked private" "$(head -1 $OUT/writer-secure.log | grep -c '"private": "1"')" 1
+
 unset FAKE_SERVICE ASK_ACCEPT ASK_SCENE ASK_LOG
 # 4. AI off: nothing is shown
 export ASK_Q="" FAKE_AI_OFF=1
