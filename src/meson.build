@@ -1,3 +1,8 @@
+# Has to come before the first target below, as meson requires of project arguments
+if get_option('app') and dependency('libical-glib').version().version_compare('< 3.99')
+  add_project_arguments('-include', meson.current_source_dir() / 'compat' / 'stamp-ical3.h', language: 'c')
+endif
+
 # Needs Marble with the tools API (use_tools, packs with `exclude`, context_source, private_content): oculus-marble 1.4.0 or later
 # (its pkg-config files do not carry that version, so it cannot be asked for here). json-glib is in the Vala library's dependencies:
 # marble-core's vapi exposes its types.
@@ -143,10 +148,6 @@ backend_sources = files(
   'backend/stamp-signature.c',
   'backend/stamp-signature-store.c',
 )
-
-if dependency('libical-glib').version().version_compare('< 3.99')
-  add_project_arguments('-include', meson.current_source_dir() / 'compat' / 'stamp-ical3.h', language: 'c')
-endif
 
 backend_deps = [
   dependency('libical-glib'),
