@@ -1,110 +1,124 @@
 using Gtk 4.0;
 using Adw 1;
 
-template $StampPreferences: Adw.PreferencesDialog {
+template $StampPreferences: Adw.Dialog {
+  title: _("Preferences");
   content-width: 800;
   content-height: 800;
-  search-enabled: true;
+  width-request: 360;
+  height-request: 200;
 
-  Adw.PreferencesPage {
-    title: _("General");
-    icon-name: "applications-system-symbolic";
+  Adw.Breakpoint {
+    condition ("max-width: 500px")
 
-    Adw.PreferencesGroup general_group {
+    setters {
+      view.narrow: true;
+    }
+  }
+
+  child: $MarbleSettingsView view {
+    title: _("Preferences");
+
+    Adw.PreferencesPage {
+      name: "general";
       title: _("General");
 
-      Adw.SwitchRow background_notifications {
-        title: _("Background Notifications");
-        subtitle: _("Fetch notifications while the app is closed");
+      Adw.PreferencesGroup general_group {
+        title: _("General");
+
+        Adw.SwitchRow background_notifications {
+          title: _("Background Notifications");
+          subtitle: _("Fetch notifications while the app is closed");
+        }
+
+        Adw.SwitchRow autostart {
+          title: _("Autostart");
+          subtitle: _("Start during system startup in background");
+        }
       }
 
-      Adw.SwitchRow autostart {
-        title: _("Autostart");
-        subtitle: _("Start during system startup in background");
-      }
-    }
+      Adw.PreferencesGroup reader_group {
+        title: _("Mail");
 
-    Adw.PreferencesGroup reader_group {
-      title: _("Mail");
+        Adw.SwitchRow mark_read_automatically {
+          title: _("Mark Mails Read Automatically");
+          subtitle: _("Mark mails read once they have been shown for 1.5 seconds");
+        }
 
-      Adw.SwitchRow mark_read_automatically {
-        title: _("Mark Mails Read Automatically");
-        subtitle: _("Mark mails read once they have been shown for 1.5 seconds");
-      }
+        Adw.SwitchRow play_incoming_sound {
+          title: _("Play Incoming Sound");
+          subtitle: _("Audio notification for new incoming mails");
+        }
 
-      Adw.SwitchRow play_incoming_sound {
-        title: _("Play Incoming Sound");
-        subtitle: _("Audio notification for new incoming mails");
-      }
+        Adw.ActionRow {
+          title: _("Manage Signatures");
+          subtitle: _("Create and edit your email signatures");
+          activatable: true;
+          activated => $on_signatures_activated();
 
-      Adw.ActionRow {
-        title: _("Manage Signatures");
-        subtitle: _("Create and edit your email signatures");
-        activatable: true;
-        activated => $on_signatures_activated();
+          [suffix]
+          Image {
+            icon-name: "go-next-symbolic";
 
-        [suffix]
-        Image {
-          icon-name: "go-next-symbolic";
-
-          accessibility {
-            label: _("Go Next");
+            accessibility {
+              label: _("Go Next");
+            }
           }
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Visual");
+
+        Adw.SwitchRow always_show_images {
+          title: _("Always Show Images");
+          subtitle: _("Except for Junk and Trash folders");
+        }
+
+        Adw.SwitchRow bimi_images {
+          title: _("Load Verified Company Logos from BIMI");
+          subtitle: _("Should offer more trust and provide protection against phishing attempts");
+        }
+      }
+
+      Adw.PreferencesGroup {
+        title: _("Swipe Gestures");
+
+        Adw.ComboRow swipe_right_action {
+          title: _("Swipe Right");
+
+          model: StringList {
+            strings [
+              _("None"),
+              _("Toggle Read"),
+              _("Move to Trash"),
+              _("Archive"),
+            ]
+          };
+        }
+
+        Adw.ComboRow swipe_left_action {
+          title: _("Swipe Left");
+
+          model: StringList {
+            strings [
+              _("None"),
+              _("Toggle Read"),
+              _("Move to Trash"),
+              _("Archive"),
+            ]
+          };
         }
       }
     }
 
-    Adw.PreferencesGroup {
-      title: _("Visual");
-
-      Adw.SwitchRow always_show_images {
-        title: _("Always Show Images");
-        subtitle: _("Except for Junk and Trash folders");
-      }
-
-      Adw.SwitchRow bimi_images {
-        title: _("Load Verified Company Logos from BIMI");
-        subtitle: _("Should offer more trust and provide protection against phishing attempts");
-      }
-    }
-
-    Adw.PreferencesGroup {
-      title: _("Swipe Gestures");
-
-      Adw.ComboRow swipe_right_action {
-        title: _("Swipe Right");
-
-        model: StringList {
-          strings [
-            _("None"),
-            _("Toggle Read"),
-            _("Move to Trash"),
-            _("Archive"),
-          ]
-        };
-      }
-
-      Adw.ComboRow swipe_left_action {
-        title: _("Swipe Left");
-
-        model: StringList {
-          strings [
-            _("None"),
-            _("Toggle Read"),
-            _("Move to Trash"),
-            _("Archive"),
-          ]
-        };
-      }
-    }
-  }
-
-  Adw.PreferencesPage {
-    title: _("Accounts");
-    icon-name: "avatar-default-symbolic";
-
-    Adw.PreferencesGroup accounts_group {
+    Adw.PreferencesPage {
+      name: "accounts";
       title: _("Accounts");
+
+      Adw.PreferencesGroup accounts_group {
+        title: _("Accounts");
+      }
     }
-  }
+  };
 }

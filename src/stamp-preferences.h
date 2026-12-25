@@ -28,7 +28,7 @@ G_BEGIN_DECLS
 
 #define STAMP_TYPE_PREFERENCES (stamp_preferences_get_type ())
 
-G_DECLARE_FINAL_TYPE (StampPreferences, stamp_preferences, STAMP, PREFERENCES, AdwPreferencesDialog);
+G_DECLARE_FINAL_TYPE (StampPreferences, stamp_preferences, STAMP, PREFERENCES, AdwDialog);
 
 GtkWidget *
 stamp_preferences_new (StampAccountManager *account_manager,

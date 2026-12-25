@@ -21,6 +21,7 @@
 
 #include <glib/gi18n.h>
 #include <libportal-gtk4/portal-gtk4.h>
+#include <marble-7.h>
 
 #include "stamp-account.h"
 #include "stamp-preferences-account.h"
@@ -30,8 +31,9 @@
 #include "stamp-webview.h"
 
 struct _StampPreferences {
-  AdwPreferencesDialog parent_instance;
+  AdwDialog parent_instance;
 
+  MarbleSettingsView *view;
   AdwSwitchRow *background_notifications;
   AdwSwitchRow *autostart;
   AdwSwitchRow *always_show_images;
@@ -49,7 +51,7 @@ struct _StampPreferences {
   GCancellable *cancellable;
 };
 
-G_DEFINE_FINAL_TYPE (StampPreferences, stamp_preferences, ADW_TYPE_PREFERENCES_DIALOG);
+G_DEFINE_FINAL_TYPE (StampPreferences, stamp_preferences, ADW_TYPE_DIALOG);
 
 static void
 on_signatures_activated (AdwActionRow *row,
@@ -57,7 +59,7 @@ on_signatures_activated (AdwActionRow *row,
 {
   StampPreferences *self = STAMP_PREFERENCES (user_data);
 
-  adw_preferences_dialog_push_subpage (ADW_PREFERENCES_DIALOG (self), ADW_NAVIGATION_PAGE (stamp_preferences_signatures_new (self->signature_store)));
+  marble_settings_view_push_subpage (self->view, ADW_NAVIGATION_PAGE (stamp_preferences_signatures_new (self->signature_store)));
 }
 
 static const gchar *swipe_action_names[] = { "none", "toggle-read", "trash", "archive" };
@@ -115,8 +117,10 @@ stamp_preferences_class_init (StampPreferencesClass *klass)
 
   gobject_class->dispose = stamp_preferences_dispose;
 
+  g_type_ensure (MARBLE_TYPE_SETTINGS_VIEW);
   gtk_widget_class_set_template_from_resource (widget_class, "/com/oculusdesktop/stamp/stamp-preferences.ui");
 
+  gtk_widget_class_bind_template_child (widget_class, StampPreferences, view);
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, background_notifications);
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, autostart);
   gtk_widget_class_bind_template_child (widget_class, StampPreferences, always_show_images);
@@ -218,7 +222,7 @@ on_account_activated (GtkWidget *row,
   StampAccount *account = STAMP_ACCOUNT (g_object_get_data (G_OBJECT (row), "account"));
   AdwNavigationPage *page = ADW_NAVIGATION_PAGE (stamp_preferences_account_new (account, self->signature_store));
 
-  adw_preferences_dialog_push_subpage (ADW_PREFERENCES_DIALOG (self), page);
+  marble_settings_view_push_subpage (self->view, page);
 }
 
 static void
