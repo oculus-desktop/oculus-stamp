@@ -1,0 +1,2 @@
+# The C app is not built in CI: it needs the evolution-ews development files (the Flatpak builds them) and libgcal
+-Dapp=false
