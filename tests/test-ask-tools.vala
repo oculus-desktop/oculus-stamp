@@ -151,11 +151,42 @@ void test_dates () {
     assert_true ("read only" in run (registry, "tasks.add", "{\"title\":\"Forms\"}"));
 }
 
+/* The fake C side answers at once and successfully, and has been asked nothing */
+class EditorCase {
+    private TestFunc body;
+
+    public EditorCase (owned TestFunc body) {
+        this.body = (owned) body;
+    }
+
+    public void set_up (void* fixture) {
+        calls = {};
+        answer_ok = true;
+        answer_later = false;
+    }
+
+    public void run (void* fixture) {
+        body ();
+    }
+
+    public void tear_down (void* fixture) {
+        /* Nothing left waiting to answer the next case */
+        while (MainContext.default ().iteration (false)) {
+        }
+        calls = null;
+    }
+}
+
 int main (string[] argv) {
     Test.init (ref argv);
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR | LogLevelFlags.LEVEL_CRITICAL);
-    Test.add_func ("/ask-tools/writer", test_writer);
-    Test.add_func ("/ask-tools/reply", test_reply);
-    Test.add_func ("/ask-tools/dates", test_dates);
+    var suite = new TestSuite ("ask-tools");
+    var writer = new EditorCase (test_writer);
+    suite.add (new TestCase ("writer", writer.set_up, writer.run, writer.tear_down));
+    var reply = new EditorCase (test_reply);
+    suite.add (new TestCase ("reply", reply.set_up, reply.run, reply.tear_down));
+    var dates = new EditorCase (test_dates);
+    suite.add (new TestCase ("dates", dates.set_up, dates.run, dates.tear_down));
+    TestSuite.get_root ().add_suite ((owned) suite);
     return Test.run ();
 }
